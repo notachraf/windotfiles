@@ -1,8 +1,9 @@
 # Interactive grouped checkbox menu for the console.
 #
 # Groups: objects with Name, Description, Items, Collapsed.
-# Items:  objects with Label, Note, Value, Checked, Disabled.
+# Items:  objects with Label, Note, Value, Checked, Disabled, and optionally Detail.
 #         Disabled items (e.g. already installed) are shown dimmed and can't be toggled.
+#         Detail is a longer description, shown under the list for the highlighted item.
 #
 # Returns the Value of every checked, enabled item, or $null if the user cancels.
 # Without an interactive console it returns the pre-checked items without asking.
@@ -29,6 +30,8 @@ function Show-CheckboxMenu {
     $top = 0
     $hideDisabled = $false
     $hasDisabled = [bool]($allItems | Where-Object Disabled)
+    # A blank line plus up to two lines of the highlighted item's Detail.
+    $detailRows = if ($allItems | Where-Object { $_.PSObject.Properties['Detail'] -and $_.Detail }) { 3 } else { 0 }
     $prevEncoding = [Console]::OutputEncoding
     [Console]::OutputEncoding = [Text.Encoding]::UTF8
     [Console]::Write("$e[?1049h$e[2J")   # alternate screen buffer
@@ -47,7 +50,7 @@ function Show-CheckboxMenu {
                 }
             }
             $cursor = [Math]::Max(0, [Math]::Min($cursor, $rows.Count - 1))
-            $height = [Math]::Max(5, [Console]::WindowHeight - 6)
+            $height = [Math]::Max(5, [Console]::WindowHeight - 6 - $detailRows)
             $width = [Math]::Max(20, [Console]::WindowWidth - 1)
             if ($cursor -lt $top) { $top = $cursor }
             if ($cursor -ge $top + $height) { $top = $cursor - $height + 1 }
@@ -109,6 +112,26 @@ function Show-CheckboxMenu {
             }
             if ($rows.Count -gt $height) {
                 & $line "$dim  … rows $($top + 1)-$end of $($rows.Count)$reset"
+            }
+            if ($detailRows) {
+                $current = $rows[$cursor].Item
+                $info = if ($current -and $current.PSObject.Properties['Detail']) { "$($current.Detail)" } else { '' }
+                # Word-wrap to two lines, cutting the second with … if it's still too long.
+                $room = $width - 2
+                $wrapped = [Collections.Generic.List[string]]::new()
+                $cur = ''
+                foreach ($word in ($info -split '\s+' | Where-Object { $_ })) {
+                    if ($cur -and ($cur.Length + 1 + $word.Length) -gt $room) { $wrapped.Add($cur); $cur = $word }
+                    else { $cur = if ($cur) { "$cur $word" } else { $word } }
+                }
+                if ($cur) { $wrapped.Add($cur) }
+                if ($wrapped.Count -gt 2) {
+                    $last = $wrapped[1]
+                    if ($last.Length -gt $room - 1) { $last = $last.Substring(0, $room - 1) }
+                    $wrapped = @($wrapped[0], "$last…")
+                }
+                & $line ''
+                foreach ($w in $wrapped) { & $line "  $e[36m$w$reset" }
             }
             [void]$sb.Append("$e[J")
             [Console]::Write($sb.ToString())

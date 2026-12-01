@@ -4,25 +4,36 @@
     Restore Windhawk mods and settings from windhawk/ in this repo.
 
 .DESCRIPTION
-    Needs Windhawk installed (it's in the package catalog). Asks first, then in one
-    elevated window: stops the Windhawk service, copies mod sources, mod storage and
-    drafts into C:\ProgramData\Windhawk, writes the saved registry tree back to
-    HKLM\SOFTWARE\Windhawk, compiles each mod's DLL from its source with Windhawk's
-    bundled compiler (under the file name the registry points at), and starts the
-    service again. DLLs that already exist are not rebuilt.
+    Needs Windhawk installed (it's in the package catalog). First shows a checklist of
+    the backed-up mods with a short description of each, split into the ones that were
+    enabled in the backup (checked) and the ones that were disabled (unchecked). Only
+    the mods you check are restored, and they are restored enabled.
 
-    Mods that exist on this PC but not in the backup are left alone.
+    Then, in one elevated window: stops the Windhawk service, copies the picked mods'
+    sources and storage (plus editor drafts) into C:\ProgramData\Windhawk, writes their
+    saved registry keys back to HKLM\SOFTWARE\Windhawk, compiles each one's DLL from its
+    source with Windhawk's bundled compiler (under the file name the registry points
+    at), and starts the service again. DLLs that already exist are not rebuilt.
+
+    Mods that exist on this PC but are not picked are left alone.
 
 .PARAMETER Yes
-    Don't ask for confirmation.
+    Don't show the checklist: restore every mod, enabled or disabled as in the backup.
+
+.PARAMETER Only
+    Comma-separated mod ids to restore (enabled), without the checklist.
 
 .EXAMPLE
     pwsh lib/Restore-Windhawk.ps1
+
+.EXAMPLE
+    pwsh lib/Restore-Windhawk.ps1 -Only taskbar-icon-size,start-everything
 #>
 [CmdletBinding()]
 param(
     [string]$From = (Join-Path $PSScriptRoot '..' 'windhawk'),
     [switch]$Yes,
+    [string]$Only,
     [switch]$DryRun,
     # The signed-in user, passed through to the elevated window (which may run as another account).
     [string]$UserSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value,
@@ -46,25 +57,77 @@ if (-not (Test-Path 'C:\Program Files\Windhawk\windhawk.exe')) {
 }
 
 $registry = Get-Content "$From\registry.json" -Raw | ConvertFrom-Json -AsHashtable
-$modNames = @($registry.keys.Engine.keys.Mods.keys.Keys)
-$enabledCount = @($modNames | Where-Object { -not $registry.keys.Engine.keys.Mods.keys[$_].values['Disabled'].data }).Count
+$mods = $registry.keys.Engine.keys.Mods.keys
+$isEnabled = { param($id) -not $mods[$id].values['Disabled'].data }
+
+# Display name and one-line description from the mod source's header (// @name, // @description).
+function Get-ModInfo([string]$Id) {
+    $src = Join-Path $From "ModsSource\$Id.wh.cpp"
+    $head = if (Test-Path -LiteralPath $src) { (Get-Content -LiteralPath $src -TotalCount 80) -join "`n" } else { '' }
+    $tag = { param($n) $m = [regex]::Match($head, "(?m)^//[ \t]+@$n[ \t]+(.+?)\s*$"); if ($m.Success) { $m.Groups[1].Value } }
+    [pscustomobject]@{ Name = (& $tag 'name') ?? $Id; Description = & $tag 'description' }
+}
+
+# --- Pick ---------------------------------------------------------------------
+# $enablePicked: picked mods are switched on. Off only for -Yes, which keeps the backup as is.
+$enablePicked = $true
+if ($Only) {
+    $wanted = @($Only -split ',' | ForEach-Object Trim | Where-Object { $_ })
+    $picked = @($wanted | Where-Object { $mods.ContainsKey($_) })
+    $unknown = @($wanted | Where-Object { $_ -notin $picked })
+    if ($unknown) { Write-Host "Not in the backup, skipped: $($unknown -join ', ')" -ForegroundColor Yellow }
+}
+elseif ($Yes -or [Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
+    $picked = @($mods.Keys)
+    $enablePicked = $false
+}
+else {
+    . (Join-Path $PSScriptRoot 'Menu.ps1')
+    $items = foreach ($id in $mods.Keys) {
+        $info = Get-ModInfo $id
+        [pscustomobject]@{
+            Label    = $info.Name
+            Note     = @(if ($id -like 'local@*') { 'local mod' }
+                         if (Test-Path "HKLM:\SOFTWARE\Windhawk\Engine\Mods\$id") { 'on this PC, settings get replaced' }) -join ' · '
+            Detail   = $info.Description ?? '(no description)'
+            Value    = $id
+            Checked  = [bool](& $isEnabled $id)
+            Disabled = $false
+        }
+    }
+    $items = @($items | Sort-Object Label)
+    $groups = @(
+        [pscustomobject]@{ Name = 'Enabled in the backup'; Description = 'restored by default'; Items = @($items | Where-Object Checked); Collapsed = $false }
+        [pscustomobject]@{ Name = 'Disabled in the backup'; Description = 'check to restore them, enabled'; Items = @($items | Where-Object { -not $_.Checked }); Collapsed = $false }
+    ) | Where-Object { $_.Items.Count }
+    $picked = Show-CheckboxMenu -Title 'Windhawk mods to restore' -Groups $groups
+    if ($null -eq $picked) { Write-Host 'Cancelled, no Windhawk mods restored.' -ForegroundColor Yellow; return }
+}
+if ($picked.Count -eq 0) { Write-Host 'No Windhawk mods selected.' -ForegroundColor Yellow; return }
+
+# Keep only the picked mods in the tree that gets written to the registry and compiled.
+foreach ($id in @($mods.Keys)) {
+    if ($id -notin $picked) { $mods.Remove($id) }
+    elseif ($enablePicked) { $mods[$id].values['Disabled'] = @{ kind = 'DWord'; data = 0 } }
+}
+$modNames = @($mods.Keys)
+$enabledCount = @($modNames | Where-Object { & $isEnabled $_ }).Count
 
 if ($DryRun) {
-    Write-Host "Dry run: would restore $($modNames.Count) Windhawk mods ($enabledCount enabled) from $From and compile their DLLs." -ForegroundColor Yellow
+    Write-Host "Dry run: would restore $($modNames.Count) Windhawk mods ($enabledCount enabled) from $From and compile their DLLs:" -ForegroundColor Yellow
+    foreach ($id in $modNames | Sort-Object) { Write-Host "  $id$(if (-not (& $isEnabled $id)) { ' (disabled)' })" }
     return
 }
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
-    if (-not $Yes -and -not [Console]::IsInputRedirected) {
-        $answer = Read-Host "Restore $($modNames.Count) Windhawk mods ($enabledCount enabled) and their settings? [Y/n]"
-        if ($answer -match '^\s*n') { Write-Host 'Skipped.'; return }
-    }
     Write-Host 'Restoring in an elevated window (accept the UAC prompt)…' -ForegroundColor Cyan
     $log = Join-Path ([IO.Path]::GetTempPath()) "windhawk-restore-$PID.log"
     Set-Content -LiteralPath $log -Value $null
-    $proc = Start-Process pwsh -Verb RunAs -PassThru -ArgumentList @(
-        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-From', "`"$From`"", '-UserSid', $UserSid, '-Yes', '-LogFile', "`"$log`"")
+    # Hand the pick to the elevated window: -Only for a checklist pick, -Yes for "everything as is".
+    $pick = if ($enablePicked) { '-Only', "`"$($modNames -join ',')`"" } else { , '-Yes' }
+    $proc = Start-Process pwsh -Verb RunAs -PassThru -ArgumentList (@(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-From', "`"$From`"", '-UserSid', $UserSid, '-LogFile', "`"$log`"") + $pick)
     # Echo the elevated window's progress here. Not Start-Process -Wait: that waits for the
     # whole process tree, and the log has to be read while it runs.
     $stream = [IO.FileStream]::new($log, 'Open', 'Read', 'ReadWrite, Delete')
@@ -113,9 +176,9 @@ function Copy-Folder([string]$Src, [string]$Dest) {
 
 # Some mods (winklok) keep their data in a folder named after the Windows user's SID.
 # A new PC gives you a new SID, so the backed-up SID folder is copied under this user's SID.
-function Copy-ModStorage([string]$Src, [string]$Dest, [string]$Sid) {
+function Copy-ModStorage([string]$Src, [string]$Dest, [string]$Sid, [string[]]$Ids) {
     if (-not (Test-Path $Src)) { return }
-    foreach ($mod in Get-ChildItem -LiteralPath $Src -Directory) {
+    foreach ($mod in Get-ChildItem -LiteralPath $Src -Directory | Where-Object Name -In $Ids) {
         $target = Join-Path $Dest $mod.Name
         New-Item -ItemType Directory -Path $target -Force | Out-Null
         $sidDirs = @(Get-ChildItem -LiteralPath $mod.FullName -Directory | Where-Object Name -Match '^S-1-5-21-[\d-]+$')
@@ -244,8 +307,12 @@ try {
     Get-Process windhawk -ErrorAction SilentlyContinue | Stop-Process -Force
 
     Write-Log 'Copying mods…'
-    Copy-Folder "$From\ModsSource" "$data\ModsSource"
-    Copy-ModStorage "$From\mod-storage" "$data\Engine\ModsWritable\mod-storage" $UserSid
+    New-Item -ItemType Directory -Path "$data\ModsSource" -Force | Out-Null
+    foreach ($id in $modNames) {
+        $src = "$From\ModsSource\$id.wh.cpp"
+        if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination "$data\ModsSource" -Force }
+    }
+    Copy-ModStorage "$From\mod-storage" "$data\Engine\ModsWritable\mod-storage" $UserSid $modNames
     Copy-Folder "$From\Drafts" "$data\EditorWorkspace\Drafts"
 
     Write-Log 'Restoring settings…'

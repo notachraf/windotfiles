@@ -183,7 +183,7 @@ To make one the default, copy it over `home/dot_config/fastfetch/config.jsonc` a
 `windhawk/` holds every mod's source (including `local@` mods), editor drafts, mod storage files such as theme images, and the `HKLM\SOFTWARE\Windhawk` registry tree as `registry.json`. That tree records which mods are installed and enabled, and their settings.
 
 - **Back up:** `pwsh lib/Backup-Windhawk.ps1`. Compiled DLLs, symbol caches and the data mods collect while they run (history, per-user storage) are left out.
-- **Restore:** runs after Windhawk is installed and asks first. It needs one UAC prompt, then compiles each mod with Windhawk's bundled compiler, which takes a minute or two. Mods aren't compiled on ARM64 PCs: recompile them in Windhawk.
+- **Restore:** runs after Windhawk is installed and shows a checklist of the backed-up mods, each with a short description. Mods that were enabled in the backup start checked and disabled ones start unchecked. Only the checked mods are restored, and they are restored enabled (`-Only id1,id2` skips the checklist, `-Yes` restores everything as backed up). It needs one UAC prompt, then compiles each mod with Windhawk's bundled compiler, which takes a minute or two. Mods aren't compiled on ARM64 PCs: recompile them in Windhawk.
 
 </details>
 
