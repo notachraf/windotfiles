@@ -48,6 +48,25 @@ Sign out or reboot when it's done.
 > [!WARNING]
 > This overwrites your git, SSH, PowerShell and Windows Terminal configs. To see what would change first, run a dry run (`pwsh lib/Test-Bootstrap.ps1`) or `chezmoi diff`.
 
+### Terminal only
+
+To get just the terminal (Windows Terminal, PowerShell 7, the starship prompt, eza, zoxide, fastfetch, Terminal-Icons, JetBrainsMono Nerd Font and the PowerShell profile with its aliases), without chezmoi or anything else:
+
+```powershell
+irm https://raw.githubusercontent.com/notachraf/windotfiles/main/lib/Install-Terminal.ps1 | iex
+```
+
+It installs whatever tools are missing with winget, then copies the starship, fastfetch, PowerShell profile and Windows Terminal configs into your user folder. Any file it replaces is saved next to the new one as `<name>.bak-<timestamp>`.
+
+To keep your own Windows Terminal settings, or to preview what would change first:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/notachraf/windotfiles/main/lib/Install-Terminal.ps1))) -SkipTerminalSettings
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/notachraf/windotfiles/main/lib/Install-Terminal.ps1))) -DryRun
+```
+
+From a clone it uses the local files: `pwsh lib/Install-Terminal.ps1`. `-SkipPackages` copies only the configs.
+
 ## What's inside
 
 | | |
@@ -93,6 +112,7 @@ Re-run any part on its own:
 
 ```powershell
 pwsh lib/Install-Packages.ps1      # package picker
+pwsh lib/Install-Terminal.ps1      # terminal only: tools + shell/terminal configs
 pwsh lib/Set-WindowsTweaks.ps1     # tweaks menu
 pwsh lib/Restore-Apps.ps1          # app settings (-Only spicetify,claude for some)
 pwsh lib/Restore-Windhawk.ps1      # Windhawk mods
