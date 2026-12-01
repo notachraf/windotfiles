@@ -4,7 +4,7 @@
     Restore Windhawk mods and settings from windhawk/ in this repo.
 
 .DESCRIPTION
-    Needs Windhawk installed (it's in the package catalog). First shows a checklist of
+    Installs Windhawk with winget if it's missing (after the pick). First shows a checklist of
     the backed-up mods with a short description of each, split into the ones that were
     enabled in the backup (checked) and the ones that were disabled (unchecked). Only
     the mods you check are restored, and they are restored enabled.
@@ -51,10 +51,7 @@ if (-not $From -or -not (Test-Path "$From\registry.json")) {
     Write-Host 'No Windhawk backup in this repo (run lib/Backup-Windhawk.ps1 on the old PC). Skipping.' -ForegroundColor Yellow
     return
 }
-if (-not (Test-Path 'C:\Program Files\Windhawk\windhawk.exe')) {
-    Write-Host 'Windhawk is not installed. Install it (RamenSoftware.Windhawk), then run lib/Restore-Windhawk.ps1. Skipping.' -ForegroundColor Yellow
-    return
-}
+$windhawkExe = 'C:\Program Files\Windhawk\windhawk.exe'
 
 $registry = Get-Content "$From\registry.json" -Raw | ConvertFrom-Json -AsHashtable
 $mods = $registry.keys.Engine.keys.Mods.keys
@@ -117,9 +114,21 @@ $modNames = @($mods.Keys)
 $enabledCount = @($modNames | Where-Object { & $isEnabled $_ }).Count
 
 if ($DryRun) {
+    if (-not (Test-Path $windhawkExe)) { Write-Host 'Dry run: would install Windhawk (RamenSoftware.Windhawk) with winget first.' -ForegroundColor Yellow }
     Write-Host "Dry run: would restore $($modNames.Count) Windhawk mods ($enabledCount enabled) from $From and compile their DLLs:" -ForegroundColor Yellow
     foreach ($id in $modNames | Sort-Object) { Write-Host "  $id$(if (-not (& $isEnabled $id)) { ' (disabled)' })" }
     return
+}
+
+# Installed only now, once there is something to restore (not for a cancelled pick or a dry run).
+if (-not (Test-Path $windhawkExe)) {
+    Write-Host 'Windhawk is not installed, installing it with winget (accept the UAC prompt)…' -ForegroundColor Cyan
+    winget install --id RamenSoftware.Windhawk --exact --source winget --silent `
+        --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Host
+    if (-not (Test-Path $windhawkExe)) {
+        Write-Host "Windhawk could not be installed (winget exit code $LASTEXITCODE). Install it, then run lib/Restore-Windhawk.ps1." -ForegroundColor Red
+        exit 1
+    }
 }
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
