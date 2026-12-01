@@ -110,6 +110,9 @@ foreach ($id in @($mods.Keys)) {
     if ($id -notin $picked) { $mods.Remove($id) }
     elseif ($enablePicked) { $mods[$id].values['Disabled'] = @{ kind = 'DWord'; data = 0 } }
 }
+# Settings some mods keep in ModsWritable (see Backup-Windhawk.ps1): restore them for picked mods only.
+$writable = $registry.keys.Engine.keys['ModsWritable']
+if ($writable) { foreach ($id in @($writable.keys.Keys)) { if ($id -notin $picked) { $writable.keys.Remove($id) } } }
 $modNames = @($mods.Keys)
 $enabledCount = @($modNames | Where-Object { & $isEnabled $_ }).Count
 

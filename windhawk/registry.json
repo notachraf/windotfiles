@@ -3375,6 +3375,81 @@
             }
           },
           "keys": {}
+        },
+        "ModsWritable": {
+          "values": {},
+          "keys": {
+            "local@winklok": {
+              "values": {},
+              "keys": {
+                "LocalStorage": {
+                  "values": {
+                    "showPreviews": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "stacked": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "showBell": {
+                      "kind": "DWord",
+                      "data": 2
+                    },
+                    "bellSide": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "bellSize": {
+                      "kind": "DWord",
+                      "data": 2
+                    },
+                    "bellDnd": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showWeeks": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "showSeconds": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hour24": {
+                      "kind": "DWord",
+                      "data": -1
+                    },
+                    "acrylic": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "timerSound": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "alarmSound": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "alarmSnooze": {
+                      "kind": "DWord",
+                      "data": 10
+                    },
+                    "notifMode": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "tabMask": {
+                      "kind": "DWord",
+                      "data": 125
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            }
+          }
         }
       }
     },

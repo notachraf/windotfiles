@@ -15,6 +15,8 @@
     the symbol cache and the editor's UI cache, which Windhawk rebuilds, and the data mods
     collect while they run: the registry's Engine\ModsWritable tree (history, usage stats,
     notification ids) and per-user mod storage (S-1-5-21-... folders: calendars, notes).
+    The one exception: mods that save their settings in ModsWritable (winklok) get those
+    setting values, and only those, backed up (see $storedSettings).
 
     Run it whenever you change mods, then commit. No admin rights needed.
 
@@ -85,7 +87,31 @@ $drafts = Copy-Folder "$data\EditorWorkspace\Drafts" "$Out\Drafts"
 
 $mods = Get-ChildItem "$regPath\Engine\Mods"
 
-Export-RegTree $regPath | ConvertTo-Json -Depth 50 | Set-Content "$Out\registry.json" -Encoding utf8
+$tree = Export-RegTree $regPath
+
+# Some mods save their settings with Wh_SetIntValue, which lands in ModsWritable\<mod>\LocalStorage
+# next to their runtime data (notes, todos, state), not in the Settings key. Keep only these values.
+# winklok: what its Settings::Save() writes plus tabOrder, without panelX (pixels, depends on the screen).
+$storedSettings = @{
+    'local@winklok' = 'showPreviews', 'stacked', 'showBell', 'bellSide', 'bellSize', 'bellDnd', 'showWeeks',
+                      'showSeconds', 'hour24', 'acrylic', 'timerSound', 'alarmSound', 'alarmSnooze', 'notifMode',
+                      'tabMask', 'tabOrder'
+}
+$writable = [ordered]@{ values = [ordered]@{}; keys = [ordered]@{} }
+foreach ($id in $storedSettings.Keys | Sort-Object) {
+    $key = Get-Item -LiteralPath "$regPath\Engine\ModsWritable\$id\LocalStorage" -ErrorAction SilentlyContinue
+    if (-not $key) { continue }
+    $values = [ordered]@{}
+    foreach ($name in $storedSettings[$id] | Where-Object { $_ -in $key.GetValueNames() }) {
+        $values[$name] = [ordered]@{ kind = $key.GetValueKind($name).ToString(); data = $key.GetValue($name) }
+    }
+    if ($values.Count) {
+        $writable.keys[$id] = [ordered]@{ values = [ordered]@{}; keys = [ordered]@{ LocalStorage = [ordered]@{ values = $values; keys = [ordered]@{} } } }
+    }
+}
+if ($writable.keys.Count) { $tree.keys.Engine.keys['ModsWritable'] = $writable }
+
+$tree | ConvertTo-Json -Depth 50 | Set-Content "$Out\registry.json" -Encoding utf8
 
 # A sorted list of every file with its hash: chezmoi watches this to know when to offer a restore.
 Get-ChildItem $Out -Recurse -File | Where-Object Name -ne 'manifest.txt' | Sort-Object FullName | ForEach-Object {
