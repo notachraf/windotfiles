@@ -226,18 +226,40 @@ $tweaks = @($tweaks | Where-Object { -not $_.MinBuild -or $osBuild -ge $_.MinBui
 # ViVeTool feature ids: taskbar position (top/left/right), small taskbar.
 $taskbarFeatures = 59213768, 61090762
 
+# Where ViVeTool can be: on PATH, where winget puts portable apps (per user, or under Program Files
+# when winget runs elevated, as it does in the admin tweaks window), or our own download.
+$viveDir = Join-Path $env:LOCALAPPDATA 'windotfiles\ViVeTool'
+$viveZip = 'https://github.com/thebookisclosed/ViVe/releases/download/v0.3.4/ViVeTool-v0.3.4-IntelAmd.zip'
+
 function Get-ViVeTool([switch]$Install) {
     $find = {
         (Get-Command vivetool -ErrorAction SilentlyContinue).Source
-        Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\thebookisclosed.Vive_*\ViVeTool.exe" -ErrorAction SilentlyContinue |
-            Select-Object -First 1 -ExpandProperty FullName
+        foreach ($root in "$env:LOCALAPPDATA\Microsoft\WinGet", "$env:ProgramFiles\WinGet") {
+            Get-ChildItem "$root\Links\vivetool.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName
+            Get-ChildItem "$root\Packages\thebookisclosed.Vive_*" -Recurse -Filter ViVeTool.exe -ErrorAction SilentlyContinue | ForEach-Object FullName
+        }
+        Get-ChildItem $viveDir -Recurse -Filter ViVeTool.exe -ErrorAction SilentlyContinue | ForEach-Object FullName
     }
     $exe = & $find | Select-Object -First 1
-    if (-not $exe -and $Install) {
-        winget install -e --id thebookisclosed.Vive --source winget --accept-package-agreements --accept-source-agreements | Out-Null
-        $exe = & $find | Select-Object -First 1
+    if ($exe -or -not $Install) { return $exe }
+
+    Write-Host '  Installing ViVeTool with winget…' -ForegroundColor DarkGray
+    winget install -e --id thebookisclosed.Vive --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Host
+    $wingetCode = $LASTEXITCODE
+    $exe = & $find | Select-Object -First 1
+    if ($exe) { return $exe }
+
+    # winget missing, broken or installed it somewhere unexpected: fetch the release zip directly.
+    Write-Host "  winget did not provide ViVeTool (exit code $wingetCode), downloading it from GitHub…" -ForegroundColor DarkGray
+    $zip = Join-Path ([IO.Path]::GetTempPath()) "ViVeTool-$PID.zip"
+    try {
+        Invoke-WebRequest $viveZip -OutFile $zip -UseBasicParsing
+        New-Item -ItemType Directory -Path $viveDir -Force | Out-Null
+        Expand-Archive $zip -DestinationPath $viveDir -Force
     }
-    if (-not $exe -and $Install) { throw 'ViVeTool not found and winget could not install it' }
+    finally { Remove-Item $zip -ErrorAction SilentlyContinue }
+    $exe = & $find | Select-Object -First 1
+    if (-not $exe) { throw "ViVeTool not found: winget exit code $wingetCode, and the GitHub download had no ViVeTool.exe" }
     $exe
 }
 
