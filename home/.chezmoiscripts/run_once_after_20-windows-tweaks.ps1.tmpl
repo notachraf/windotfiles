@@ -1,5 +1,8 @@
 # Interactive Windows tweaks, offered once per machine (and again if the tweak list changes).
 # Run lib/Set-WindowsTweaks.ps1 directly to change them later.
 # tweaks: {{ joinPath .chezmoi.workingTree "lib" "Set-WindowsTweaks.ps1" | include | sha256sum }}
-& '{{ joinPath .chezmoi.workingTree "lib" "Set-WindowsTweaks.ps1" }}'
+# A failure still exits 0: chezmoi only records a script as run when it succeeds, and would
+# otherwise offer the tweaks again on every update.
+try { & '{{ joinPath .chezmoi.workingTree "lib" "Set-WindowsTweaks.ps1" }}' }
+catch { Write-Host "Windows tweaks failed: $_" -ForegroundColor Red; Write-Host 'Run lib/Set-WindowsTweaks.ps1 to try again.' -ForegroundColor Yellow }
 exit 0

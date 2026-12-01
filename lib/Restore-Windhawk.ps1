@@ -138,8 +138,15 @@ if (-not $isAdmin) {
     Set-Content -LiteralPath $log -Value $null
     # Hand the pick to the elevated window: -Only for a checklist pick, -Yes for "everything as is".
     $pick = if ($enablePicked) { '-Only', "`"$($modNames -join ',')`"" } else { , '-Yes' }
-    $proc = Start-Process pwsh -Verb RunAs -PassThru -ArgumentList (@(
-        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-From', "`"$From`"", '-UserSid', $UserSid, '-LogFile', "`"$log`"") + $pick)
+    try {
+        $proc = Start-Process pwsh -Verb RunAs -PassThru -ArgumentList (@(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-From', "`"$From`"", '-UserSid', $UserSid, '-LogFile', "`"$log`"") + $pick)
+    }
+    catch {
+        Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue
+        Write-Host 'Windhawk restore skipped: the UAC prompt was declined. Run lib/Restore-Windhawk.ps1 to try again.' -ForegroundColor Yellow
+        return
+    }
     # Echo the elevated window's progress here. Not Start-Process -Wait: that waits for the
     # whole process tree, and the log has to be read while it runs.
     $stream = [IO.FileStream]::new($log, 'Open', 'Read', 'ReadWrite, Delete')

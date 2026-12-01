@@ -2,6 +2,9 @@
 {{- $manifest := joinPath .chezmoi.workingTree "windhawk" "manifest.txt" }}
 {{- if stat $manifest }}
 # windhawk backup: {{ include $manifest | sha256sum }}
-& '{{ joinPath .chezmoi.workingTree "lib" "Restore-Windhawk.ps1" }}'
+# A failure still exits 0: chezmoi only records a script as run when it succeeds, and would
+# otherwise offer the restore again on every update.
+try { & '{{ joinPath .chezmoi.workingTree "lib" "Restore-Windhawk.ps1" }}' }
+catch { Write-Host "Windhawk restore failed: $_" -ForegroundColor Red; Write-Host 'Run lib/Restore-Windhawk.ps1 to try again.' -ForegroundColor Yellow }
 {{- end }}
 exit 0
