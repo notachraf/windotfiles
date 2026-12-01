@@ -1,0 +1,56 @@
+[
+  {
+    "ID": "140f3da0-7d14-4b20-b897-b4cb155fec2d",
+    "Name": "Hacker News",
+    "Version": "1.0.0",
+    "Website": "https://github.com/Joehoel/flow-hacker-news"
+  },
+  {
+    "ID": "C7529F50-2A71-441D-8200-D5C3BCAADAB2",
+    "Name": "MediaControl",
+    "Version": "1.0.2",
+    "Website": "https://github.com/PederBirk/Flow.Launcher.Plugin.MediaControl"
+  },
+  {
+    "ID": "625A2812D5364D708582FDD9ACCD8C93",
+    "Name": "Playnite",
+    "Version": "3.3.3",
+    "Website": "https://github.com/Garulf/Playnite-Plugin"
+  },
+  {
+    "ID": "005c6290-6d8f-4ea2-a7d4-67c6d12c5bac",
+    "Name": "Power Plans",
+    "Version": "1.2.1",
+    "Website": "https://github.com/TillKnollmann/Flow.Launcher.Plugin.PowerPlans"
+  },
+  {
+    "ID": "51F9B93359B24716BF9D7FCD1CB075B6",
+    "Name": "Reddit Browser",
+    "Version": "1.0.2",
+    "Website": "https://github.com/Garulf/reddit-browser"
+  },
+  {
+    "ID": "522FAF05-36F4-4504-BFF6-5D8F8F4396D5",
+    "Name": "Remind Me",
+    "Version": "1.4.0",
+    "Website": "https://github.com/Yusyuriv/Flow.Launcher.Plugin.RemindMe"
+  },
+  {
+    "ID": "b9aaddfa36a948f384b31b5fb6186861",
+    "Name": "Spell Checker",
+    "Version": "1.1.0",
+    "Website": "https://github.com/rakesh-karmaker/Flow.Launcher.Plugin.SpellChecker"
+  },
+  {
+    "ID": "62EE2B99A29740B2A8CB6B58D067DBD2",
+    "Name": "Wallpaper Engine Profile Selector",
+    "Version": "0.2.1",
+    "Website": "https://github.com/Garulf/wallpaper-engine-profile-selector"
+  },
+  {
+    "ID": "A9146CE1489147D29A46F32D2EB9FB5E",
+    "Name": "Weather",
+    "Version": "1.2.0",
+    "Website": "https://github.com/adielBm/Flow.Launcher.Plugin.Weather"
+  }
+]

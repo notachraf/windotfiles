@@ -1,0 +1,11 @@
+{{- /* Sized at apply time: half the RAM and all but two logical CPUs, so Windows stays responsive. */ -}}
+{{- $hw := output "powershell.exe" "-NoProfile" "-NonInteractive" "-Command" `$m = [math]::Max(2, [math]::Floor((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB / 2)); $p = [math]::Max(2, [Environment]::ProcessorCount - 2); "$m $p"` | trim | splitList " " -}}
+[wsl2]
+nestedVirtualization=true
+memory={{ index $hw 0 }}GB
+processors={{ index $hw 1 }}
+networkingMode=mirrored
+vmIdleTimeout=180000
+
+[experimental]
+autoMemoryReclaim=gradual

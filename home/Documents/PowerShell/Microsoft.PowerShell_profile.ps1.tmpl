@@ -1,0 +1,60 @@
+if (Get-Command starship -ErrorAction SilentlyContinue) {
+    # Hide starship's [WARN] lines (e.g. scan timeouts in big folders); errors still show.
+    $env:STARSHIP_LOG = 'error'
+    Invoke-Expression (&starship init powershell)
+}
+
+# zoxide: `z <dir>` jumps to frequent directories.
+if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+    Invoke-Expression (& { (zoxide init powershell | Out-String) })
+}
+
+# File and folder icons in Get-ChildItem output.
+Import-Module -Name Terminal-Icons -ErrorAction SilentlyContinue
+
+# eza instead of the built-in ls alias.
+if (Get-Command eza -ErrorAction SilentlyContinue) {
+    Remove-Item Alias:ls -Force -ErrorAction SilentlyContinue
+    function ls { eza --icons --group-directories-first @args }
+    function ll { eza -l --icons --git --group-directories-first @args }
+    function l { eza -l --icons --git --group-directories-first @args }
+    function la { eza -la --icons --git --group-directories-first @args }
+    function lt { eza --tree --level=2 --icons @args }
+}
+
+# PSReadLine: history predictions and menu completion. Console host only,
+# since VS Code and other hosts may not load PSReadLine.
+if ($Host.Name -eq 'ConsoleHost' -and (Get-Module -Name PSReadLine)) {
+    try {
+        # Inline: one grey suggestion after the cursor (→ accepts it). F2 switches to the list view.
+        Set-PSReadLineOption -PredictionSource HistoryAndPlugin -PredictionViewStyle InlineView
+        Set-PSReadLineOption -HistoryNoDuplicates -HistorySearchCursorMovesToEnd
+        Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
+        Set-PSReadLineKeyHandler -Key UpArrow -Function HistorySearchBackward
+        Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
+
+        # Bash/macOS-style editing keys that Windows edit mode leaves unbound.
+        Set-PSReadLineKeyHandler -Key Alt+Backspace -Function BackwardKillWord
+        Set-PSReadLineKeyHandler -Key Alt+LeftArrow -Function BackwardWord
+        Set-PSReadLineKeyHandler -Key Alt+RightArrow -Function ForwardWord
+        Set-PSReadLineKeyHandler -Key Alt+b -Function BackwardWord
+        Set-PSReadLineKeyHandler -Key Alt+f -Function ForwardWord
+        Set-PSReadLineKeyHandler -Key Ctrl+e -Function EndOfLine
+        Set-PSReadLineKeyHandler -Key Ctrl+u -Function BackwardDeleteLine
+        Set-PSReadLineKeyHandler -Key Ctrl+k -Function ForwardDeleteLine
+    } catch {}
+}
+
+# Warn when the app and Windhawk backups in the repo are older than live settings.
+$snapshotCheck = '{{ joinPath .chezmoi.workingTree "lib" "Test-Snapshots.ps1" | replace "'" "''" }}'
+if (Test-Path -LiteralPath $snapshotCheck) {
+    try { & $snapshotCheck } catch {}
+}
+Remove-Variable snapshotCheck
+
+#f45873b3-b655-43a6-b217-97c00aa0db58 PowerToys CommandNotFound module
+
+if (Get-Module -ListAvailable -Name Microsoft.WinGet.CommandNotFound) {
+    Import-Module -Name Microsoft.WinGet.CommandNotFound
+}
+#f45873b3-b655-43a6-b217-97c00aa0db58

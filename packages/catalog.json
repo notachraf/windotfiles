@@ -1,0 +1,336 @@
+{
+  "$comment": [
+    "Grouped package catalog shown by lib/Install-Packages.ps1.",
+    "group.default: pre-checked in the picker.",
+    "package.manager: winget (default), chocolatey, pwsh (PowerShell module) or dotnet-tool. npm and pip packages are not managed here.",
+    "package.requires: nvidia-gpu, amd-gpu or amd-cpu. Only pre-checked when this PC has that hardware.",
+    "package.driver: true for a GPU driver. Counts as installed when that vendor's driver is already in use, so it never downgrades one.",
+    "package.source: winget (default) or msstore, for winget packages only.",
+    "package.installer: { version, url, sha256, args } to install that exact version from its own installer instead of winget's latest (winget pins it afterwards). The download must match sha256.",
+    "package.ignoreUpdates: true to add the package to UniGetUI's ignored updates (winget packages only).",
+    "package.replaces:'manager:id' entries from a UniGetUI backup that this package stands in for (e.g. a scoop app moved to winget).",
+    "exclude: 'manager:id' patterns never offered from a backup. A pattern with no 'manager:' means winget."
+  ],
+  "exclude": [
+    "Microsoft.AppInstaller",
+    "Microsoft.Edge",
+    "Microsoft.DotNet.Native.Runtime",
+    "Microsoft.UI.Xaml.*",
+    "Microsoft.VCLibs.*",
+    "Microsoft.WindowsAppRuntime.*",
+    "chocolatey:chocolatey",
+    "scoop:scoop-search",
+    "pwsh:PowerShellGet",
+    "winps:*"
+  ],
+  "groups": [
+    {
+      "name": "Core",
+      "description": "Shell, terminal, git, dotfiles",
+      "default": true,
+      "packages": [
+        { "id": "Microsoft.PowerShell", "name": "PowerShell 7" },
+        { "id": "Microsoft.WindowsTerminal", "name": "Windows Terminal" },
+        { "id": "Git.Git", "name": "Git" },
+        { "id": "GitHub.cli", "name": "GitHub CLI" },
+        { "id": "twpayne.chezmoi", "name": "chezmoi" },
+        { "id": "Starship.Starship", "name": "starship" },
+        { "id": "DEVCOM.JetBrainsMonoNerdFont", "name": "JetBrainsMono Nerd Font" },
+        { "id": "Microsoft.VisualStudioCode", "name": "Visual Studio Code" }
+      ]
+    },
+    {
+      "name": "Dev tools & runtimes",
+      "description": "Languages, containers, dev utilities",
+      "default": true,
+      "packages": [
+        { "id": "Microsoft.WSL", "name": "Windows Subsystem for Linux" },
+        { "id": "Docker.DockerDesktop", "name": "Docker Desktop" },
+        { "id": "OpenJS.NodeJS.LTS", "name": "Node.js (LTS)" },
+        { "id": "pnpm.pnpm", "name": "pnpm" },
+        { "id": "Python.Python.3.12", "name": "Python 3.12" },
+        { "id": "Python.Python.3.13", "name": "Python 3.13" },
+        { "id": "Python.Launcher", "name": "Python Launcher" },
+        { "id": "EclipseAdoptium.Temurin.21.JDK", "name": "Temurin JDK 21" },
+        { "id": "Microsoft.DotNet.SDK.8", "name": ".NET SDK 8" },
+        { "id": "Anthropic.ClaudeCode", "name": "Claude Code" },
+        { "id": "DBBrowserForSQLite.DBBrowserForSQLite", "name": "DB Browser for SQLite" },
+        { "id": "Gitleaks.Gitleaks", "name": "Gitleaks" },
+        { "id": "FireDaemon.OpenSSL", "name": "OpenSSL (FireDaemon)" },
+        { "id": "PuTTY.PuTTY", "name": "PuTTY" },
+        { "id": "9MVS1J51GMK6", "name": "ngrok", "source": "msstore", "replaces": ["chocolatey:ngrok"] },
+        { "id": "AutoHotkey.AutoHotkey", "name": "AutoHotkey" },
+        { "id": "Cygwin.Cygwin", "name": "Cygwin" }
+      ]
+    },
+    {
+      "name": "CLI utilities",
+      "description": "Terminal tools",
+      "default": true,
+      "packages": [
+        { "id": "ajeetdsouza.zoxide", "name": "zoxide" },
+        { "id": "eza-community.eza", "name": "eza" },
+        { "id": "aristocratos.btop4win", "name": "btop", "replaces": ["scoop:btop"] },
+        { "id": "Fastfetch-cli.Fastfetch", "name": "fastfetch" },
+        { "id": "nepnep.neofetch-win", "name": "neofetch-win" },
+        { "id": "Gyan.FFmpeg", "name": "FFmpeg" },
+        { "id": "OliverBetz.ExifTool", "name": "ExifTool" }
+      ]
+    },
+    {
+      "name": "Desktop & productivity",
+      "description": "Launchers, search, shell customisation",
+      "default": true,
+      "packages": [
+        { "id": "Microsoft.PowerToys", "name": "PowerToys" },
+        { "id": "voidtools.Everything", "name": "Everything" },
+        { "id": "Flow-Launcher.Flow-Launcher", "name": "Flow Launcher" },
+        { "id": "JAMSoftware.UltraSearch", "name": "UltraSearch" },
+        { "id": "Nilesoft.Shell", "name": "Nilesoft Shell (context menu)" },
+        { "id": "AmN.yasb", "name": "yasb (status bar)" },
+        { "id": "RamenSoftware.Windhawk", "name": "Windhawk" },
+        { "id": "winaero.tweaker", "name": "Winaero Tweaker" },
+        { "id": "thebookisclosed.Vive", "name": "ViveTool" },
+        { "id": "File-New-Project.EarTrumpet", "name": "EarTrumpet" },
+        { "id": "flux.flux", "name": "f.lux" },
+        { "id": "Skillbrains.Lightshot", "name": "Lightshot" },
+        { "id": "Devolutions.UniGetUI", "name": "UniGetUI" },
+        { "id": "Vendicated.Vencord", "name": "Vencord (Discord mod)" },
+        { "id": "Discord.Discord", "name": "Discord" },
+        { "id": "9N97ZCKPD60Q", "name": "Unigram—Telegram for Windows", "source": "msstore" },
+        { "id": "Notion.Notion", "name": "Notion" },
+        { "id": "9NBLGGH5R558", "name": "Microsoft To Do", "source": "msstore" },
+        { "id": "9NBLGGH4QGHW", "name": "Microsoft Sticky Notes", "source": "msstore" },
+        { "id": "9P8LTPGCBZXD", "name": "Wintoys", "source": "msstore" },
+        { "id": "9P6SKKFKSHKM", "name": "MagicPods (AirPods)", "source": "msstore" },
+        { "id": "9NP83LWLPZ9K", "name": "Apple Devices", "source": "msstore" }
+      ]
+    },
+    {
+      "name": "AI & browsers",
+      "description": "",
+      "default": true,
+      "packages": [
+        { "id": "Anthropic.Claude", "name": "Claude" },
+        { "id": "OpenAI.ChatGPT", "name": "ChatGPT" },
+        { "id": "Google.Chrome", "name": "Google Chrome" },
+        { "id": "Brave.Brave", "name": "Brave" },
+        { "id": "Mozilla.Firefox", "name": "Firefox", "replaces": ["scoop:firefox"] }
+      ]
+    },
+    {
+      "name": "Files & system",
+      "description": "Archives, disk usage, cleanup, firewall, downloads",
+      "default": true,
+      "packages": [
+        { "id": "7zip.7zip", "name": "7-Zip", "replaces": ["scoop:7zip"] },
+        { "id": "RARLab.WinRAR", "name": "WinRAR" },
+        { "id": "WinDirStat.WinDirStat", "name": "WinDirStat", "replaces": ["chocolatey:WinDirStat"] },
+        { "id": "JAMSoftware.TreeSize.Free", "name": "TreeSize Free" },
+        { "id": "Klocman.BulkCrapUninstaller", "name": "BCUninstaller" },
+        { "id": "BleachBit.BleachBit", "name": "BleachBit" },
+        { "id": "WinsiderSS.SystemInformer", "name": "System Informer (successor to Process Hacker)", "replaces": ["scoop:processhacker"] },
+        { "id": "Microsoft.Sysinternals.Suite", "name": "Sysinternals Suite" },
+        { "id": "regscanner", "name": "NirSoft RegScanner", "manager": "chocolatey" },
+        { "id": "ESET.Security", "name": "ESET Security" },
+        { "id": "9P7GGFL7DX57", "name": "Harden System Security", "source": "msstore", "replaces": ["pwsh:Harden-Windows-Security-Module"] },
+        { "id": "9PNG1JDDTGP8", "name": "AppControl Manager", "source": "msstore" },
+        { "id": "Henry++.simplewall", "name": "simplewall" },
+        { "id": "JavadMotallebi.NeatDownloadManager", "name": "Neat Download Manager" },
+        { "id": "qBittorrent.qBittorrent", "name": "qBittorrent" },
+        { "id": "DiskInternals.LinuxReader", "name": "DiskInternals Linux Reader" }
+      ]
+    },
+    {
+      "name": "Network & sync",
+      "description": "VPN, file sharing, remote mounts",
+      "default": true,
+      "packages": [
+        { "id": "Tailscale.Tailscale", "name": "Tailscale" },
+        { "id": "MullvadVPN.MullvadVPN", "name": "Mullvad VPN" },
+        { "id": "LocalSend.LocalSend", "name": "LocalSend" },
+        { "id": "GermanCoding.SyncTrayzor", "name": "SyncTrayzor" },
+        { "id": "Martchus.syncthingtray", "name": "Syncthing Tray" },
+        { "id": "WinFsp.WinFsp", "name": "WinFsp" },
+        { "id": "SSHFS-Win.SSHFS-Win", "name": "SSHFS-Win" },
+        { "id": "evsar3.sshfs-win-manager", "name": "SSHFS-Win Manager" },
+        { "id": "GlavSoft.TightVNC", "name": "TightVNC", "replaces": ["scoop:tightvnc"] }
+      ]
+    },
+    {
+      "name": "Media",
+      "description": "Players, streaming, recording, images",
+      "default": true,
+      "packages": [
+        { "id": "VideoLAN.VLC", "name": "VLC" },
+        { "id": "Daum.PotPlayer", "name": "PotPlayer" },
+        {
+          "id": "Spotify.Spotify", "name": "Spotify", "ignoreUpdates": true,
+          "$comment": "Pinned to the version Spicetify is set up for. Spotify's CDN no longer serves it and winget only has the latest, so it comes from the Wayback Machine (same SHA256 as winget's old manifest, signed by Spotify AB).",
+          "installer": {
+            "version": "1.2.25.1011.g0348b2ea",
+            "url": "https://web.archive.org/web/20251127145946id_/https://upgrade.scdn.co/upgrade/client/win32-x86_64/spotify_installer-1.2.25.1011.g0348b2ea-713.exe",
+            "sha256": "42E2A86A6C1A9A8CD0B7C358909275D2053EC2BD081A82BCC79E8A601ED8A191",
+            "args": "/silent"
+          }
+        },
+        { "id": "Spicetify.Spicetify", "name": "Spicetify" },
+        { "id": "Stremio.Stremio", "name": "Stremio" },
+        { "id": "Jellyfin.JellyfinMediaPlayer", "name": "Jellyfin Media Player" },
+        { "id": "HandBrake.HandBrake", "name": "HandBrake" },
+        { "id": "9P1J8S7CCWWT", "name": "Microsoft Clipchamp", "source": "msstore" },
+        { "id": "OBSProject.OBSStudio", "name": "OBS Studio" },
+        { "id": "IrfanSkiljan.IrfanView", "name": "IrfanView" },
+        { "id": "DuongDieuPhap.ImageGlass", "name": "ImageGlass" }
+      ]
+    },
+    {
+      "name": "Documents & notes",
+      "description": "",
+      "default": true,
+      "packages": [
+        { "id": "Obsidian.Obsidian", "name": "Obsidian" },
+        { "id": "Notepad++.Notepad++", "name": "Notepad++" },
+        { "id": "SublimeHQ.SublimeText.4", "name": "Sublime Text 4" },
+        { "id": "SumatraPDF.SumatraPDF", "name": "SumatraPDF" },
+        { "id": "PDFgear.PDFgear", "name": "PDFgear" },
+        { "id": "Cyanfish.NAPS2", "name": "NAPS2 (scanning)" },
+        { "id": "Bullzip.PDFPrinter", "name": "Bullzip PDF Printer" }
+      ]
+    },
+    {
+      "name": "Drivers",
+      "description": "Picked for this PC's GPU and CPU",
+      "default": true,
+      "packages": [
+        { "id": "nvidia-display-driver", "name": "NVIDIA graphics driver", "manager": "chocolatey", "requires": "nvidia-gpu", "driver": true },
+        { "id": "XP8CLZL93F5Z4P", "name": "NVIDIA App (updates the driver)", "source": "msstore", "requires": "nvidia-gpu" },
+        { "id": "amd-software-adrenalin-edition", "name": "AMD Software: Adrenalin (driver + app)", "manager": "chocolatey", "requires": "amd-gpu", "driver": true },
+        { "id": "amd-ryzen-chipset", "name": "AMD Chipset Software", "manager": "chocolatey", "requires": "amd-cpu" }
+      ]
+    },
+    {
+      "name": "PowerShell modules",
+      "description": "Installed for the current user from the PowerShell Gallery",
+      "default": true,
+      "packages": [
+        { "id": "Microsoft.WinGet.Client", "name": "WinGet client cmdlets", "manager": "pwsh" },
+        { "id": "Microsoft.WinGet.CommandNotFound", "name": "WinGet command-not-found hints (used by the profile)", "manager": "pwsh" },
+        { "id": "Terminal-Icons", "name": "Terminal-Icons", "manager": "pwsh" },
+        { "id": "PSFramework", "name": "PSFramework", "manager": "pwsh" }
+      ]
+    },
+    {
+      "name": ".NET tools",
+      "description": "Needs the .NET SDK",
+      "default": true,
+      "packages": [
+        { "id": "dotnet-tools-outdated", "name": "dotnet-tools-outdated", "manager": "dotnet-tool" }
+      ]
+    },
+    {
+      "name": "Office & Microsoft 365",
+      "description": "",
+      "default": false,
+      "packages": [
+        { "id": "Microsoft.Office", "name": "Microsoft 365 Apps" },
+        { "id": "Microsoft.Outlook", "name": "Outlook" },
+        { "id": "Microsoft.Teams", "name": "Microsoft Teams" },
+        { "id": "Microsoft.365Copilot", "name": "Microsoft 365 Copilot" }
+      ]
+    },
+    {
+      "name": "Gaming",
+      "description": "Launchers, mod tools, game streaming",
+      "default": false,
+      "packages": [
+        { "id": "Valve.Steam", "name": "Steam" },
+        { "id": "EpicGames.EpicGamesLauncher", "name": "Epic Games Launcher" },
+        { "id": "EpicGames.EpicOnlineServices", "name": "Epic Online Services" },
+        { "id": "Ubisoft.Connect", "name": "Ubisoft Connect" },
+        { "id": "RockstarGames.Launcher", "name": "Rockstar Games Launcher" },
+        { "id": "ElectronicArts.EADesktop", "name": "EA app" },
+        { "id": "RiotGames.LeagueOfLegends.EUW", "name": "League of Legends (EUW)" },
+        { "id": "RiotGames.Valorant.EU", "name": "VALORANT (EU)" },
+        { "id": "Playnite.Playnite", "name": "Playnite" },
+        { "id": "overwolf", "name": "Overwolf", "manager": "chocolatey" },
+        { "id": "NexusMods.Vortex", "name": "Vortex (Nexus Mods)" },
+        { "id": "beeradmoore.dlss-swapper", "name": "DLSS Swapper" },
+        { "id": "Agustinm28.OptiscalerClient", "name": "OptiScaler Client" },
+        { "id": "Gibbed.SteamAchievementManager", "name": "Steam Achievement Manager" },
+        { "id": "MoonlightGameStreamingProject.Moonlight", "name": "Moonlight" },
+        { "id": "LizardByte.Sunshine", "name": "Sunshine" },
+        { "id": "ViGEm.ViGEmBus", "name": "ViGEm Bus Driver" },
+        { "id": "Microsoft.GameInput", "name": "Microsoft GameInput" },
+        { "id": "Nvidia.PhysX", "name": "NVIDIA PhysX" }
+      ]
+    },
+    {
+      "name": "Hardware monitoring & benchmarks",
+      "description": "",
+      "default": false,
+      "packages": [
+        { "id": "REALiX.HWiNFO", "name": "HWiNFO" },
+        { "id": "FinalWire.AIDA64.Extreme", "name": "AIDA64 Extreme" },
+        { "id": "CPUID.CPU-Z", "name": "CPU-Z" },
+        { "id": "TechPowerUp.GPU-Z", "name": "GPU-Z" },
+        { "id": "CrystalDewWorld.CrystalDiskInfo", "name": "CrystalDiskInfo" },
+        { "id": "CrystalDewWorld.CrystalDiskMark", "name": "CrystalDiskMark" },
+        { "id": "Guru3D.Afterburner", "name": "MSI Afterburner" },
+        { "id": "Guru3D.RTSS", "name": "RivaTuner Statistics Server" },
+        { "id": "Orbmu2k.nvidiaProfileInspector", "name": "NVIDIA Profile Inspector", "replaces": ["scoop:nvidia-profile-inspector"] },
+        { "id": "MSI.Kombustor.4", "name": "MSI Kombustor 4" },
+        { "id": "Unigine.HeavenBenchmark", "name": "Heaven Benchmark" },
+        { "id": "CXWorld.CapFrameX.Beta", "name": "CapFrameX" },
+        { "id": "Rem0o.FanControl", "name": "FanControl" },
+        { "id": "amd-ryzen-master", "name": "AMD Ryzen Master", "manager": "chocolatey", "requires": "amd-cpu" },
+        { "id": "zentimings", "name": "ZenTimings", "manager": "chocolatey", "requires": "amd-cpu" },
+        { "id": "namazso.PawnIO", "name": "PawnIO" },
+        { "id": "Wagnardsoft.DisplayDriverUninstaller", "name": "Display Driver Uninstaller" },
+        { "id": "Futuremark.FuturemarkSystemInfo", "name": "Futuremark SystemInfo" }
+      ]
+    },
+    {
+      "name": "Vendor apps",
+      "description": "Peripheral, storage and printer software: pick what matches your hardware",
+      "default": false,
+      "packages": [
+        { "id": "MSI.MSICenter", "name": "MSI Center" },
+        { "id": "Logitech.GHUB", "name": "Logitech G HUB" },
+        { "id": "SteelSeries.GG", "name": "SteelSeries GG" },
+        { "id": "Crucial.StorageExecutive", "name": "Crucial Storage Executive" },
+        { "id": "9N1KVPCJP303", "name": "HP Print Support Application", "source": "msstore" },
+        { "id": "9N9PHDT62W94", "name": "HP", "source": "msstore" },
+        { "id": "Apple.iTunes", "name": "iTunes" },
+        { "id": "Apple.AppleMobileDeviceSupport", "name": "Apple Mobile Device Support" },
+        { "id": "Apple.Bonjour", "name": "Bonjour" },
+        { "id": "Apple.AppleSoftwareUpdate", "name": "Apple Software Update" }
+      ]
+    },
+    {
+      "name": "Runtimes & redistributables",
+      "description": "Usually pulled in automatically by apps that need them",
+      "default": false,
+      "packages": [
+        { "id": "Microsoft.VCRedist.2015+.x64", "name": "VC++ 2015+ x64" },
+        { "id": "Microsoft.VCRedist.2015+.x86", "name": "VC++ 2015+ x86" },
+        { "id": "Microsoft.VCRedist.2013.x64", "name": "VC++ 2013 x64" },
+        { "id": "Microsoft.VCRedist.2013.x86", "name": "VC++ 2013 x86" },
+        { "id": "Microsoft.VCRedist.2012.x64", "name": "VC++ 2012 x64" },
+        { "id": "Microsoft.VCRedist.2012.x86", "name": "VC++ 2012 x86" },
+        { "id": "Microsoft.VCRedist.2010.x64", "name": "VC++ 2010 x64" },
+        { "id": "Microsoft.VCRedist.2010.x86", "name": "VC++ 2010 x86" },
+        { "id": "Microsoft.VCRedist.2008.x64", "name": "VC++ 2008 x64" },
+        { "id": "Microsoft.VCRedist.2008.x86", "name": "VC++ 2008 x86" },
+        { "id": "Microsoft.VCRedist.2005.x86", "name": "VC++ 2005 x86" },
+        { "id": "Microsoft.DotNet.DesktopRuntime.10", "name": ".NET Desktop Runtime 10" },
+        { "id": "Microsoft.DotNet.DesktopRuntime.9", "name": ".NET Desktop Runtime 9" },
+        { "id": "Microsoft.DotNet.DesktopRuntime.8", "name": ".NET Desktop Runtime 8" },
+        { "id": "Microsoft.DotNet.DesktopRuntime.6", "name": ".NET Desktop Runtime 6" },
+        { "id": "Microsoft.DotNet.Runtime.9", "name": ".NET Runtime 9" },
+        { "id": "Microsoft.DirectX", "name": "DirectX End-User Runtime" },
+        { "id": "Microsoft.VSTOR", "name": "VS 2010 Tools for Office Runtime" }
+      ]
+    }
+  ]
+}

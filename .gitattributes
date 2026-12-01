@@ -1,0 +1,3 @@
+# Windhawk and app settings backups must round-trip byte for byte (no CRLF conversion).
+windhawk/** -text
+apps/** -text

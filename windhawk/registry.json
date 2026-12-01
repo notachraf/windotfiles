@@ -1,0 +1,3427 @@
+{
+  "values": {},
+  "keys": {
+    "Engine": {
+      "values": {
+        "Warning": {
+          "kind": "String",
+          "data": "Don't delete this key, even if it's empty"
+        }
+      },
+      "keys": {
+        "Mods": {
+          "values": {},
+          "keys": {
+            "alt-tab-flip-3d": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "alt-tab-flip-3d_1.8.0_603236.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "windhawk.exe|explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.8.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795644888
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "style": {
+                      "kind": "String",
+                      "data": "windows11"
+                    },
+                    "monitor": {
+                      "kind": "String",
+                      "data": "cursor"
+                    },
+                    "currentMonitorOnly": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "allMonitorsKey": {
+                      "kind": "String",
+                      "data": "leftOf1"
+                    },
+                    "shortcut": {
+                      "kind": "String",
+                      "data": "altTab"
+                    },
+                    "winTabStyle": {
+                      "kind": "String",
+                      "data": "same"
+                    },
+                    "stickyShortcut": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "extraShortcuts[0].shortcut": {
+                      "kind": "String",
+                      "data": "none"
+                    },
+                    "extraShortcuts[0].style": {
+                      "kind": "String",
+                      "data": "same"
+                    },
+                    "animationDuration": {
+                      "kind": "DWord",
+                      "data": 200
+                    },
+                    "flipSpeed": {
+                      "kind": "DWord",
+                      "data": 400
+                    },
+                    "showDelay": {
+                      "kind": "DWord",
+                      "data": 90
+                    },
+                    "showOnSecondTab": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "tiltAngle": {
+                      "kind": "DWord",
+                      "data": 30
+                    },
+                    "stackSpacing": {
+                      "kind": "DWord",
+                      "data": 100
+                    },
+                    "windowSize": {
+                      "kind": "DWord",
+                      "data": 100
+                    },
+                    "depth": {
+                      "kind": "DWord",
+                      "data": 100
+                    },
+                    "maxWindows": {
+                      "kind": "DWord",
+                      "data": 20
+                    },
+                    "background": {
+                      "kind": "String",
+                      "data": "blur"
+                    },
+                    "blurAmount": {
+                      "kind": "DWord",
+                      "data": 20
+                    },
+                    "dimOpacity": {
+                      "kind": "DWord",
+                      "data": 25
+                    },
+                    "showTitle": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "titlePosition": {
+                      "kind": "String",
+                      "data": "bottom"
+                    },
+                    "shadows": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "includeMinimized": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "minimizedContent": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "virtualDesktops": {
+                      "kind": "String",
+                      "data": "windows"
+                    },
+                    "managerHiddenWindows": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "liveContent": {
+                      "kind": "String",
+                      "data": "all"
+                    },
+                    "frameRate": {
+                      "kind": "String",
+                      "data": "screen"
+                    },
+                    "customFrameRate": {
+                      "kind": "DWord",
+                      "data": 144
+                    },
+                    "hdr": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "middleClickClose": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "closeButton": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "hideBars": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "excludedApps[0]": {
+                      "kind": "String",
+                      "data": ""
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "cef-titlebar-enabler-universal": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "cef-titlebar-enabler-universal_2.0_197487.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "spotify.exe|cefclient.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "2.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1777968933
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "showframe": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showframeonothers": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showmenu": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showcontrols": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "transparentcontrols": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "transparentrendering": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "noforceddarkmode": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "forceextensions": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "blockupdates": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "playbackspeed": {
+                      "kind": "String",
+                      "data": "1"
+                    },
+                    "ignoreminsize": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "allowuntested": {
+                      "kind": "DWord",
+                      "data": 0
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "explorer-context-menu-classic": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "explorer-context-menu-classic_1.0.2_827100.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0.2"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1732274495
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "overrideWithCtrl": {
+                      "kind": "DWord",
+                      "data": 1
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "explorer-details-better-file-sizes": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "explorer-details-better-file-sizes_1.6_932809.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "*"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": "conhost.exe|Plex*.exe|backgroundTaskHost.exe|LockApp.exe|SearchHost.exe|ShellExperienceHost.exe|StartMenuExperienceHost.exe|msedgewebview2.exe|windhawk.exe|windhawk-ui.exe|*\\UI\\VSCodium.exe"
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.6"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1763110240
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "calculateFolderSizes": {
+                      "kind": "String",
+                      "data": "everything"
+                    },
+                    "sortSizesMixFolders": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "disableKbOnlySizes": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "useIecTerms": {
+                      "kind": "DWord",
+                      "data": 0
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "explorer-frame-classic": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "explorer-frame-classic_1.0.9_900871.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0.9"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1732274399
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "explorerStyle": {
+                      "kind": "String",
+                      "data": "classicNavigationBar"
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "explorer-steam-games": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "explorer-steam-games_1.2_725246.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "windhawk.exe|explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.2"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795307736
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "layout": {
+                      "kind": "String",
+                      "data": "perPlatform"
+                    },
+                    "position": {
+                      "kind": "String",
+                      "data": "bottom"
+                    },
+                    "singleNodeName": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "navIcons.steam": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "navIcons.epic": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "navIcons.gog": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "navIcons.xbox": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "navIcons.games": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "steam": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "epic": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "gog": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "xbox": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "iconStyle": {
+                      "kind": "String",
+                      "data": "exe"
+                    },
+                    "showRecent": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "recentDays": {
+                      "kind": "DWord",
+                      "data": 30
+                    },
+                    "showNeverPlayed": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showStale": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "staleMonths": {
+                      "kind": "DWord",
+                      "data": 6
+                    },
+                    "showBiggest": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "biggestCount": {
+                      "kind": "DWord",
+                      "data": 10
+                    },
+                    "showUpdates": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showNotInstalled": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "webInSteam": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "deleteOnDisable": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "folderPath": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "excludedAppIds": {
+                      "kind": "String",
+                      "data": "228980"
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "faster-virtual-desktop-switching": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "faster-virtual-desktop-switching_1.5.0_786488.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.5.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795740745
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "maximumThumbnailSize": {
+                      "kind": "DWord",
+                      "data": 1024
+                    },
+                    "neighborsEachDirection": {
+                      "kind": "DWord",
+                      "data": 2
+                    },
+                    "cacheMemoryMb": {
+                      "kind": "DWord",
+                      "data": 64
+                    },
+                    "prefetchQuietMs": {
+                      "kind": "DWord",
+                      "data": 100
+                    },
+                    "disableLowLatencyBoost": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "disableHiddenWindowFilter": {
+                      "kind": "DWord",
+                      "data": 0
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "gpu-accelerated-explorer-view": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "gpu-accelerated-explorer-view_1.1.1_125815.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.1.1"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795564305
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "Appearance.rowHeight": {
+                      "kind": "DWord",
+                      "data": 32
+                    },
+                    "Appearance.fontSizePercent": {
+                      "kind": "DWord",
+                      "data": 44
+                    },
+                    "Appearance.gridFontSizePercent": {
+                      "kind": "DWord",
+                      "data": 42
+                    },
+                    "Appearance.fontFamily": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "Appearance.textAntialiasing": {
+                      "kind": "String",
+                      "data": "system"
+                    },
+                    "Appearance.secondaryTextOpacity": {
+                      "kind": "DWord",
+                      "data": 45
+                    },
+                    "Appearance.dimDotFiles": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "Appearance.middleEllipsis": {
+                      "kind": "String",
+                      "data": "gridOnly"
+                    },
+                    "Appearance.listThumbnails": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "Appearance.zebraStripes": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "Appearance.zebraOpacity": {
+                      "kind": "DWord",
+                      "data": 4
+                    },
+                    "Appearance.showEmptyRows": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "Appearance.edgeMargin": {
+                      "kind": "DWord",
+                      "data": 10
+                    },
+                    "Selection.filenameOnlySelection": {
+                      "kind": "String",
+                      "data": "gridOnly"
+                    },
+                    "Selection.selectionColor": {
+                      "kind": "String",
+                      "data": "accent"
+                    },
+                    "Selection.selectionOpacity": {
+                      "kind": "DWord",
+                      "data": 60
+                    },
+                    "Selection.selectionRadius": {
+                      "kind": "DWord",
+                      "data": 8
+                    },
+                    "Selection.gridSelectionRadius": {
+                      "kind": "DWord",
+                      "data": 16
+                    },
+                    "Selection.marqueeOpacity": {
+                      "kind": "DWord",
+                      "data": 30
+                    },
+                    "Hover.detailedTooltips": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "Hover.animateHover": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "Hover.hoverOpacity": {
+                      "kind": "DWord",
+                      "data": 50
+                    },
+                    "Hover.hoverSelectedOpacity": {
+                      "kind": "DWord",
+                      "data": 100
+                    },
+                    "Navigation.showNativeViewToggleButton": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "Navigation.smoothScrolling": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "Navigation.touchpadDirectManipulation": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "Navigation.touchpadSwipeNavigation": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "Navigation.showScrollbar": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "Navigation.instantScrollbarScrub": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "Gestures.doubleClickUp": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "Gestures.middleClickNewTab": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "Gestures.twoFingerContextMenu": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "Columns.folderPlacement": {
+                      "kind": "String",
+                      "data": "explorerDefault"
+                    },
+                    "Columns.autoRefitColumns": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "theme": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "enableLogging": {
+                      "kind": "DWord",
+                      "data": 0
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "instant-taskbar-thumbnail-previews": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "instant-taskbar-thumbnail-previews_1.2.1_796317.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.2.1"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795640019
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "delayMs": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "closeDelayMs": {
+                      "kind": "DWord",
+                      "data": 200
+                    },
+                    "thumbnailRemovalDelayMs": {
+                      "kind": "DWord",
+                      "data": 500
+                    },
+                    "closeOnOutsideClick": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "closeOnStartButtonHover": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "aimTowardPreviews": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "aimAnchorHeightPercent": {
+                      "kind": "DWord",
+                      "data": 100
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "local@peripheral-battery": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "local@peripheral-battery_1.0.0_526396.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "LoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "windhawk.exe|explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795955672
+                },
+                "DebugLoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "iconColor": {
+                      "kind": "String",
+                      "data": "auto"
+                    },
+                    "material": {
+                      "kind": "String",
+                      "data": "acrylic"
+                    },
+                    "numeric": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideWhenNoDevice": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "batteryAlert": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "lowThreshold": {
+                      "kind": "DWord",
+                      "data": 15
+                    },
+                    "pollInterval": {
+                      "kind": "DWord",
+                      "data": 5
+                    },
+                    "sourceBluetooth": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "sourceLogitech": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "sourceApple": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "sourceXInput": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "sourceRk": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "sortBy": {
+                      "kind": "String",
+                      "data": "battery"
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "local@phone-link-flyout": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "local@phone-link-flyout_1.0.0_989768.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "LoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "PhoneExperienceHost.exe|CrossDeviceShareHost.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795647047
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "trayClick": {
+                      "kind": "String",
+                      "data": "sendFiles"
+                    },
+                    "openOnDragOver": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "closeWhenFocusIsLost": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "hideFromTaskbar": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "moveNotifications": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "animation": {
+                      "kind": "String",
+                      "data": "slideAndFade"
+                    },
+                    "width": {
+                      "kind": "DWord",
+                      "data": 500
+                    },
+                    "height": {
+                      "kind": "DWord",
+                      "data": 720
+                    },
+                    "doubleClickOpensPhoneLink": {
+                      "kind": "DWord",
+                      "data": 0
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "local@virtual-desktop-taskbar-pills": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "local@virtual-desktop-taskbar-pills_0.4.0_244912.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "LoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "0.4.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1794754980
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "layout.position": {
+                      "kind": "String",
+                      "data": "afterStart"
+                    },
+                    "layout.marginLeft": {
+                      "kind": "DWord",
+                      "data": 8
+                    },
+                    "layout.gapAfter": {
+                      "kind": "DWord",
+                      "data": 4
+                    },
+                    "layout.secondaryTaskbars": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "appearance.labelStyle": {
+                      "kind": "String",
+                      "data": "dots"
+                    },
+                    "appearance.showContainer": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "appearance.pill.height": {
+                      "kind": "DWord",
+                      "data": 24
+                    },
+                    "appearance.pill.minWidth": {
+                      "kind": "DWord",
+                      "data": 24
+                    },
+                    "appearance.pill.paddingX": {
+                      "kind": "DWord",
+                      "data": 8
+                    },
+                    "appearance.pill.cornerRadius": {
+                      "kind": "DWord",
+                      "data": 4
+                    },
+                    "appearance.pill.spacing": {
+                      "kind": "DWord",
+                      "data": 2
+                    },
+                    "appearance.text.fontSize": {
+                      "kind": "DWord",
+                      "data": 12
+                    },
+                    "appearance.text.boldActive": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "appearance.dots.activeWidth": {
+                      "kind": "DWord",
+                      "data": 300
+                    },
+                    "appearance.dots.animMs": {
+                      "kind": "DWord",
+                      "data": 400
+                    },
+                    "appearance.colors.activeBackground": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "appearance.colors.activeForeground": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "appearance.colors.inactiveForeground": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "appearance.colors.hoverBackground": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "appearance.colors.containerBorder": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "mouse.wheel": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "mouse.wheelArea": {
+                      "kind": "String",
+                      "data": "taskbar"
+                    },
+                    "mouse.wheelWrap": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hotkeys.enabled": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "hotkeys.maxDesktop": {
+                      "kind": "DWord",
+                      "data": 9
+                    },
+                    "hotkeys.moveFollows": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "hotkeys.createMissingDesktops": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "opacity.enabled": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "opacity.nearWindow": {
+                      "kind": "DWord",
+                      "data": 100
+                    },
+                    "opacity.idle": {
+                      "kind": "DWord",
+                      "data": 60
+                    },
+                    "opacity.nearMargin": {
+                      "kind": "DWord",
+                      "data": 8
+                    },
+                    "opacity.fadeMs": {
+                      "kind": "DWord",
+                      "data": 150
+                    },
+                    "advanced.pollIntervalMs": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "labelStyle": {
+                      "kind": "String",
+                      "data": "dots"
+                    },
+                    "dotActiveWidth": {
+                      "kind": "DWord",
+                      "data": 250
+                    },
+                    "dotAnimMs": {
+                      "kind": "DWord",
+                      "data": 300
+                    },
+                    "pillHeight": {
+                      "kind": "DWord",
+                      "data": 20
+                    },
+                    "pillMinWidth": {
+                      "kind": "DWord",
+                      "data": 20
+                    },
+                    "pillPaddingX": {
+                      "kind": "DWord",
+                      "data": 8
+                    },
+                    "pillCornerRadius": {
+                      "kind": "DWord",
+                      "data": 8
+                    },
+                    "fontSize": {
+                      "kind": "DWord",
+                      "data": 13
+                    },
+                    "boldActive": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "spacing": {
+                      "kind": "DWord",
+                      "data": 2
+                    },
+                    "showContainer": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "position": {
+                      "kind": "String",
+                      "data": "afterStart"
+                    },
+                    "marginLeft": {
+                      "kind": "DWord",
+                      "data": 4
+                    },
+                    "gapAfter": {
+                      "kind": "DWord",
+                      "data": 4
+                    },
+                    "activeBackground": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "activeForeground": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "inactiveForeground": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "hoverBackground": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "containerBorder": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "mouseWheel": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "wheelWrap": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "secondaryTaskbars": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "hotkeys": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "hotkeyMaxDesktop": {
+                      "kind": "DWord",
+                      "data": 9
+                    },
+                    "moveFollows": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "createMissingDesktops": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "pollIntervalMs": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "dynamicOpacity": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "opacityNearWindow": {
+                      "kind": "DWord",
+                      "data": 100
+                    },
+                    "opacityIdle": {
+                      "kind": "DWord",
+                      "data": 50
+                    },
+                    "nearMargin": {
+                      "kind": "DWord",
+                      "data": 8
+                    },
+                    "opacityFadeMs": {
+                      "kind": "DWord",
+                      "data": 150
+                    },
+                    "containerCornerRadius": {
+                      "kind": "DWord",
+                      "data": 12
+                    },
+                    "mouse.rightClickTaskView": {
+                      "kind": "DWord",
+                      "data": 1
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "local@wallpaper-engine-switcher": {
+              "values": {
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "local@wallpaper-engine-switcher_1.0.0_644758.dll"
+                },
+                "LoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795564697
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "weFolder": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "folder": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "includeScene": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "includeVideo": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "includeWeb": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "includeApplication": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "includeDefault": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "sort": {
+                      "kind": "String",
+                      "data": "title"
+                    },
+                    "loadDelay": {
+                      "kind": "DWord",
+                      "data": 1000
+                    },
+                    "transition": {
+                      "kind": "String",
+                      "data": "circle"
+                    },
+                    "duration": {
+                      "kind": "DWord",
+                      "data": 700
+                    },
+                    "slashDuration": {
+                      "kind": "DWord",
+                      "data": 1200
+                    },
+                    "whipDuration": {
+                      "kind": "DWord",
+                      "data": 1500
+                    },
+                    "glitchDuration": {
+                      "kind": "DWord",
+                      "data": 1100
+                    },
+                    "warpDuration": {
+                      "kind": "DWord",
+                      "data": 1300
+                    },
+                    "burnDuration": {
+                      "kind": "DWord",
+                      "data": 2200
+                    },
+                    "freezeDuration": {
+                      "kind": "DWord",
+                      "data": 2400
+                    },
+                    "dustDuration": {
+                      "kind": "DWord",
+                      "data": 2600
+                    },
+                    "whipBackdrop": {
+                      "kind": "String",
+                      "data": "dark"
+                    },
+                    "whipSpin": {
+                      "kind": "String",
+                      "data": "360"
+                    },
+                    "inkDuration": {
+                      "kind": "DWord",
+                      "data": 2400
+                    },
+                    "inkDropsDuration": {
+                      "kind": "DWord",
+                      "data": 1800
+                    },
+                    "inkLineWidth": {
+                      "kind": "DWord",
+                      "data": 60
+                    },
+                    "inkGlow": {
+                      "kind": "DWord",
+                      "data": 50
+                    },
+                    "inkRibbonWidth": {
+                      "kind": "DWord",
+                      "data": 70
+                    },
+                    "pickerStyle": {
+                      "kind": "String",
+                      "data": "strip"
+                    },
+                    "ambient": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "monitors": {
+                      "kind": "String",
+                      "data": "cursor"
+                    },
+                    "hotkeyPicker": {
+                      "kind": "String",
+                      "data": "Ctrl+Alt+Shift+W"
+                    },
+                    "hotkeyNext": {
+                      "kind": "String",
+                      "data": "Ctrl+Alt+Shift+Right"
+                    },
+                    "hotkeyPrev": {
+                      "kind": "String",
+                      "data": "Ctrl+Alt+Shift+Left"
+                    },
+                    "hotkeyRandom": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "keepOnUnlock": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "syncLockScreen": {
+                      "kind": "DWord",
+                      "data": 1
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "local@winklok": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "local@winklok_1.3.0_639692.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "LoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.3.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795648705
+                },
+                "DebugLoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {},
+                  "keys": {}
+                }
+              }
+            },
+            "local@xcontroller-battery": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "local@xcontroller-battery_1.0.0_580063.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "LoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "windhawk.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795781645
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "iconColor": {
+                      "kind": "String",
+                      "data": "auto"
+                    },
+                    "numeric": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "autoHide": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "batteryAlert": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "pollInterval": {
+                      "kind": "DWord",
+                      "data": 10
+                    },
+                    "hideWhenNoController": {
+                      "kind": "DWord",
+                      "data": 1
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "logitech-battery-tray": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "logitech-battery-tray_0.1.2_940126.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64|x86"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "0.1.2"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795962471
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "displayMode": {
+                      "kind": "String",
+                      "data": "auto"
+                    },
+                    "placement": {
+                      "kind": "String",
+                      "data": "beforeIcons"
+                    },
+                    "refreshSeconds": {
+                      "kind": "DWord",
+                      "data": 30
+                    },
+                    "iconStyle": {
+                      "kind": "String",
+                      "data": "batteryAndDevice"
+                    },
+                    "directHidpp": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showNewDevices": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "devices[0].match": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "devices[0].show": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showPercentage": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "showBatteryBar": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "buttonWidth": {
+                      "kind": "DWord",
+                      "data": 80
+                    },
+                    "iconSize": {
+                      "kind": "DWord",
+                      "data": 16
+                    },
+                    "lowBatteryPercent": {
+                      "kind": "DWord",
+                      "data": 20
+                    },
+                    "openGHubOnClick": {
+                      "kind": "DWord",
+                      "data": 1
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "power-options-button": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "power-options-button_1.0.14_354738.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "windhawk.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0.14"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795975560
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {},
+                  "keys": {}
+                }
+              }
+            },
+            "separate-system-tray-icons": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "separate-system-tray-icons_1.2.0_682235.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe|ShellHost.exe|ShellExperienceHost.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.2.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795776561
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "sound.volumeWheelStep": {
+                      "kind": "String",
+                      "data": "0"
+                    },
+                    "sound.soundClickAction": {
+                      "kind": "String",
+                      "data": "sound_output"
+                    },
+                    "sound.showCurrentlyPlayingInSoundTooltip": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "sound.soundIconFollowsOutputDevice": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "sound.showMasterVolumeInOutputPicker": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "sound.constantVolumeWidth": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "sound.middleClickAction": {
+                      "kind": "String",
+                      "data": "toggle_mute"
+                    },
+                    "sound.middleClickCustomAction": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "bluetooth.showConnectedDevicesInTooltip": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "bluetooth.changeGlyphWhenDisabled": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "bluetooth.middleClickAction": {
+                      "kind": "String",
+                      "data": "custom"
+                    },
+                    "bluetooth.middleClickCustomAction": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "network.showSignalStrengthInTooltip": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "network.speedTestUrl": {
+                      "kind": "String",
+                      "data": "https://www.speedtest.net/run"
+                    },
+                    "network.middleClickAction": {
+                      "kind": "String",
+                      "data": "custom"
+                    },
+                    "network.middleClickCustomAction": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "controlCenter.controlCenterGlyph": {
+                      "kind": "String",
+                      "data": "F4C3"
+                    },
+                    "controlCenter.actionMode": {
+                      "kind": "String",
+                      "data": "default"
+                    },
+                    "controlCenter.controlCenterAction": {
+                      "kind": "String",
+                      "data": "ms-controlcenter:"
+                    },
+                    "controlCenter.middleClickCustomAction": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "battery.showPercentage": {
+                      "kind": "String",
+                      "data": "always"
+                    },
+                    "battery.smallGlyph": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "battery.energySaverLeafGlyph": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "battery.matchOtherButtonSize": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "battery.actionMode": {
+                      "kind": "String",
+                      "data": "custom"
+                    },
+                    "battery.customAction": {
+                      "kind": "String",
+                      "data": "ms-settings:powersleep"
+                    },
+                    "battery.middleClickAction": {
+                      "kind": "String",
+                      "data": "custom"
+                    },
+                    "battery.middleClickCustomAction": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "visibility.showSoundButton": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "visibility.showBluetoothButton": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "visibility.showNetworkButton": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "visibility.showControlCenterButton": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "visibility.showBatteryButton": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "buttonOrder[0]": {
+                      "kind": "String",
+                      "data": "sound"
+                    },
+                    "buttonOrder[1]": {
+                      "kind": "String",
+                      "data": "bluetooth"
+                    },
+                    "buttonOrder[2]": {
+                      "kind": "String",
+                      "data": "network"
+                    },
+                    "buttonOrder[3]": {
+                      "kind": "String",
+                      "data": "controlcenter"
+                    },
+                    "buttonOrder[4]": {
+                      "kind": "String",
+                      "data": "battery"
+                    },
+                    "iconPadding.horizontal": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "iconPadding.vertical": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "swapTroubleshootingWithBottom": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "increaseChevronSize": {
+                      "kind": "DWord",
+                      "data": 0
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "slick-window-arrangement": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "slick-window-arrangement_1.0.2_152076.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "*"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0.2"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1732319436
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "SnapWindowsWhenDragging": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "SnapWindowsDistance": {
+                      "kind": "DWord",
+                      "data": 25
+                    },
+                    "KeysToDisableSnapping.Ctrl": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "KeysToDisableSnapping.Alt": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "KeysToDisableSnapping.Shift": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "SlidingAnimation": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "SnapWindowsWhenSliding": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "SlidingAnimationSlowdown": {
+                      "kind": "DWord",
+                      "data": 15
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "smart-process-priority-ram-optimizer": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "smart-process-priority-ram-optimizer_1.1.1_428404.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "windhawk.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.1.1"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795564404
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "enableProBalance": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "foregroundPriorityLevel": {
+                      "kind": "String",
+                      "data": "aboveNormal"
+                    },
+                    "enableForegroundCpuSets": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "enableDynamicPowerPlan": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "powerPlanSelection": {
+                      "kind": "String",
+                      "data": "highPerformance"
+                    },
+                    "customPowerPlanGuid": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "gameAltTabGracePeriodSeconds": {
+                      "kind": "DWord",
+                      "data": 30
+                    },
+                    "enableBackgroundThrottling": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "enableBackgroundCpuSets": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "enableEcoQosManagement": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "backgroundCpuThrottleThresholdPercent": {
+                      "kind": "DWord",
+                      "data": 15
+                    },
+                    "systemCpuContentionThresholdPercent": {
+                      "kind": "DWord",
+                      "data": 60
+                    },
+                    "enableAudioShielding": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "enableNetworkShielding": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "enableSmartAiOptimization": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "customAiProcesses": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "freeRamThresholdPercent": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "trimMinimizedWindows": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "enableBrowserTabTrim": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "pauseOnBattery": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "enableElectronMemoryCap": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "electronMemoryCapMb": {
+                      "kind": "DWord",
+                      "data": 300
+                    },
+                    "processStartupGraceSeconds": {
+                      "kind": "DWord",
+                      "data": 5
+                    },
+                    "customTargetList": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "enablePanicHotkey": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "enableHotkeySound": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "excludedProcesses": {
+                      "kind": "String",
+                      "data": ""
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "start-everything": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "start-everything_2.2.1_175540.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "StartMenuExperienceHost.exe|SearchHost.exe|explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "2.2.1"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795975518
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "appearance.language": {
+                      "kind": "String",
+                      "data": "auto"
+                    },
+                    "appearance.textScale": {
+                      "kind": "DWord",
+                      "data": 100
+                    },
+                    "appearance.textColor": {
+                      "kind": "String",
+                      "data": "auto"
+                    },
+                    "appearance.showKeyHints": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "appearance.useCustomMenuSize": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "appearance.menuWidth": {
+                      "kind": "DWord",
+                      "data": 660
+                    },
+                    "appearance.menuHeight": {
+                      "kind": "DWord",
+                      "data": 660
+                    },
+                    "search.learnFavorites": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "search.searchDebounceMs": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "search.enableAlternativeShortcut": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "search.shortcutModifiers": {
+                      "kind": "String",
+                      "data": "alt"
+                    },
+                    "search.shortcutKey": {
+                      "kind": "String",
+                      "data": "0x20"
+                    },
+                    "files.hideFilesPanel": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "files.filePreview": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "files.animatePreview": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "files.recordRunHistory": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "files.filterNoisyPaths": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "files.excludedPaths[0]": {
+                      "kind": "String",
+                      "data": "\\node_modules\\"
+                    },
+                    "files.excludedPaths[1]": {
+                      "kind": "String",
+                      "data": "\\.git\\"
+                    },
+                    "files.excludedPaths[2]": {
+                      "kind": "String",
+                      "data": "\\.gradle\\"
+                    },
+                    "files.excludedPaths[3]": {
+                      "kind": "String",
+                      "data": "\\appdata\\local\\temp\\"
+                    },
+                    "files.excludedPaths[4]": {
+                      "kind": "String",
+                      "data": "\\appdata\\local\\packages\\"
+                    },
+                    "files.excludedPaths[5]": {
+                      "kind": "String",
+                      "data": "\\__pycache__\\"
+                    },
+                    "files.excludedPaths[6]": {
+                      "kind": "String",
+                      "data": "\\.venv\\"
+                    },
+                    "files.excludedPaths[7]": {
+                      "kind": "String",
+                      "data": "\\site-packages\\"
+                    },
+                    "files.excludedPaths[8]": {
+                      "kind": "String",
+                      "data": "\\.cache\\"
+                    },
+                    "files.excludedPaths[9]": {
+                      "kind": "String",
+                      "data": "\\build\\intermediates\\"
+                    },
+                    "files.excludedPaths[10]": {
+                      "kind": "String",
+                      "data": "\\obj\\debug\\"
+                    },
+                    "files.excludedPaths[11]": {
+                      "kind": "String",
+                      "data": "\\obj\\release\\"
+                    },
+                    "files.excludedPaths[12]": {
+                      "kind": "String",
+                      "data": "\\windows\\winsxs\\"
+                    },
+                    "files.excludedPaths[13]": {
+                      "kind": "String",
+                      "data": "\\windows\\servicing\\"
+                    },
+                    "commands.weatherName": {
+                      "kind": "String",
+                      "data": "weather"
+                    },
+                    "commands.moneyName": {
+                      "kind": "String",
+                      "data": "money"
+                    },
+                    "commands.cryptoName": {
+                      "kind": "String",
+                      "data": "crypto"
+                    },
+                    "commands.ipName": {
+                      "kind": "String",
+                      "data": "ip"
+                    },
+                    "commands.usageName": {
+                      "kind": "String",
+                      "data": "usage"
+                    },
+                    "commands.speedName": {
+                      "kind": "String",
+                      "data": "speedtest"
+                    },
+                    "commands.servicesName": {
+                      "kind": "String",
+                      "data": "services"
+                    },
+                    "commands.installedName": {
+                      "kind": "String",
+                      "data": "all"
+                    },
+                    "commands.weatherPastDays": {
+                      "kind": "String",
+                      "data": "2"
+                    },
+                    "commands.weatherFutureDays": {
+                      "kind": "String",
+                      "data": "5"
+                    },
+                    "commands.weatherLocations[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "commands.currencyList[0]": {
+                      "kind": "String",
+                      "data": "EUR"
+                    },
+                    "commands.currencyList[1]": {
+                      "kind": "String",
+                      "data": "GBP"
+                    },
+                    "commands.currencyList[2]": {
+                      "kind": "String",
+                      "data": "100 USD > EUR"
+                    },
+                    "commands.cryptoList[0]": {
+                      "kind": "String",
+                      "data": "BTC"
+                    },
+                    "commands.cryptoList[1]": {
+                      "kind": "String",
+                      "data": "ETH"
+                    },
+                    "commands.cryptoList[2]": {
+                      "kind": "String",
+                      "data": "SOL"
+                    },
+                    "online.offlineMode": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "online.weatherLocation": {
+                      "kind": "String",
+                      "data": "auto"
+                    },
+                    "online.weatherUnits": {
+                      "kind": "String",
+                      "data": "auto"
+                    },
+                    "online.quoteCurrency": {
+                      "kind": "String",
+                      "data": "USD"
+                    },
+                    "web.defaultSearchUrl": {
+                      "kind": "String",
+                      "data": "https://duckduckgo.com/?q={q}"
+                    },
+                    "web.webShortcuts[0].prefix": {
+                      "kind": "String",
+                      "data": "yt"
+                    },
+                    "web.webShortcuts[0].name": {
+                      "kind": "String",
+                      "data": "YouTube"
+                    },
+                    "web.webShortcuts[0].url": {
+                      "kind": "String",
+                      "data": "https://www.youtube.com/results?search_query={q}"
+                    },
+                    "web.webShortcuts[1].prefix": {
+                      "kind": "String",
+                      "data": "gh"
+                    },
+                    "web.webShortcuts[1].name": {
+                      "kind": "String",
+                      "data": "GitHub"
+                    },
+                    "web.webShortcuts[1].url": {
+                      "kind": "String",
+                      "data": "https://github.com/search?q={q}"
+                    },
+                    "web.webShortcuts[2].prefix": {
+                      "kind": "String",
+                      "data": "w"
+                    },
+                    "web.webShortcuts[2].name": {
+                      "kind": "String",
+                      "data": "Wikipedia"
+                    },
+                    "web.webShortcuts[2].url": {
+                      "kind": "String",
+                      "data": "https://en.wikipedia.org/wiki/Special:Search?search={q}"
+                    },
+                    "web.webShortcuts[3].prefix": {
+                      "kind": "String",
+                      "data": "r"
+                    },
+                    "web.webShortcuts[3].name": {
+                      "kind": "String",
+                      "data": "Reddit"
+                    },
+                    "web.webShortcuts[3].url": {
+                      "kind": "String",
+                      "data": "https://www.reddit.com/search/?q={q}"
+                    },
+                    "customCommands[0].name": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "customCommands[0].icon": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "customCommands[0].shell": {
+                      "kind": "String",
+                      "data": "cmd"
+                    },
+                    "customCommands[0].shellExecutable": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "customCommands[0].shellArguments": {
+                      "kind": "String",
+                      "data": "-c {command}"
+                    },
+                    "customCommands[0].hideTerminal": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "customCommands[0].command": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "unitConversions[0].fromUnit": {
+                      "kind": "String",
+                      "data": "px"
+                    },
+                    "unitConversions[0].toUnit": {
+                      "kind": "String",
+                      "data": "em"
+                    },
+                    "unitConversions[0].formula": {
+                      "kind": "String",
+                      "data": "x / 16"
+                    },
+                    "unitConversions[0].category": {
+                      "kind": "String",
+                      "data": "CSS"
+                    },
+                    "unitConversions[0].reciprocal": {
+                      "kind": "DWord",
+                      "data": 1
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "system-tray-network-speedtest": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "system-tray-network-speedtest_1.0_705259.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "ShellHost.exe|ShellExperienceHost.exe|SystemSettings.exe|RuntimeBroker.exe|explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795564549
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "speedtestPath": {
+                      "kind": "String",
+                      "data": "%LOCALAPPDATA%\\Programs\\speedtest\\speedtest.exe"
+                    },
+                    "extraPatterns": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "fallbackToOriginal": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "interceptProcessLaunch": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "autoStart": {
+                      "kind": "String",
+                      "data": "auto"
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "taskbar-clock-customization": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "taskbar-clock-customization_1.8.1_475159.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.8.1"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795641574
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "ShowSeconds": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "TimeFormat": {
+                      "kind": "String",
+                      "data": "HH':'mm':'ss"
+                    },
+                    "DateFormat": {
+                      "kind": "String",
+                      "data": "ddd dd-MM-yy"
+                    },
+                    "DateLocale": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "WeekdayFormat": {
+                      "kind": "String",
+                      "data": "custom"
+                    },
+                    "WeekdayFormatCustom": {
+                      "kind": "String",
+                      "data": "Dim, Lun, Mar, Mer, Jeu, Ven, Sam"
+                    },
+                    "TopLine": {
+                      "kind": "String",
+                      "data": "%date%  %time%"
+                    },
+                    "BottomLine": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "MiddleLine": {
+                      "kind": "String",
+                      "data": "%weekday%"
+                    },
+                    "TooltipLine": {
+                      "kind": "String",
+                      "data": "%web1_full%"
+                    },
+                    "TooltipLineMode": {
+                      "kind": "String",
+                      "data": "append"
+                    },
+                    "Width": {
+                      "kind": "DWord",
+                      "data": 180
+                    },
+                    "Height": {
+                      "kind": "DWord",
+                      "data": 60
+                    },
+                    "MaxWidth": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "TextSpacing": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "DataCollection.NetworkMetricsFormat": {
+                      "kind": "String",
+                      "data": "mbs"
+                    },
+                    "DataCollection.NetworkMetricsFixedDecimals": {
+                      "kind": "DWord",
+                      "data": -1
+                    },
+                    "DataCollection.DiskMetricsFormat": {
+                      "kind": "String",
+                      "data": "sameAsNetwork"
+                    },
+                    "DataCollection.DiskMetricsFixedDecimals": {
+                      "kind": "DWord",
+                      "data": -1
+                    },
+                    "DataCollection.PercentageFormat": {
+                      "kind": "String",
+                      "data": "spacePaddingAndSymbol"
+                    },
+                    "DataCollection.UpdateInterval": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "DataCollection.NetworkAdapterName": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "DataCollection.GpuAdapterName": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "MediaPlayer.IgnoredPlayers[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "MediaPlayer.MaxLength": {
+                      "kind": "DWord",
+                      "data": 28
+                    },
+                    "MediaPlayer.MediaInfoFormat": {
+                      "kind": "String",
+                      "data": "%media_artist% - %media_title%"
+                    },
+                    "MediaPlayer.NoMediaText": {
+                      "kind": "String",
+                      "data": "No media"
+                    },
+                    "MediaPlayer.RemoveBrackets": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "WebContentWeatherLocation": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "WebContentWeatherFormat": {
+                      "kind": "String",
+                      "data": "| %t %w"
+                    },
+                    "WebContentWeatherUnits": {
+                      "kind": "String",
+                      "data": "metricMsWind"
+                    },
+                    "WebContentsItems[0].Url": {
+                      "kind": "String",
+                      "data": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+                    },
+                    "WebContentsItems[0].BlockStart": {
+                      "kind": "String",
+                      "data": "<item>"
+                    },
+                    "WebContentsItems[0].Start": {
+                      "kind": "String",
+                      "data": "<title>"
+                    },
+                    "WebContentsItems[0].End": {
+                      "kind": "String",
+                      "data": "</title>"
+                    },
+                    "WebContentsItems[0].ContentMode": {
+                      "kind": "String",
+                      "data": "xmlHtml"
+                    },
+                    "WebContentsItems[0].SearchReplace[0].Search": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "WebContentsItems[0].SearchReplace[0].Replace": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "WebContentsItems[0].MaxLength": {
+                      "kind": "DWord",
+                      "data": 28
+                    },
+                    "WebContentsUpdateInterval": {
+                      "kind": "DWord",
+                      "data": 10
+                    },
+                    "TimeZones[0]": {
+                      "kind": "String",
+                      "data": "Eastern Standard Time"
+                    },
+                    "TimeStyle.Hidden": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "TimeStyle.TextColor": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "TimeStyle.TextAlignment": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "TimeStyle.FontSize": {
+                      "kind": "DWord",
+                      "data": 14
+                    },
+                    "TimeStyle.FontFamily": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "TimeStyle.FontWeight": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "TimeStyle.FontStyle": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "TimeStyle.FontStretch": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "TimeStyle.CharacterSpacing": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "TimeStyle.LineHeight": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "DateStyle.Hidden": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "DateStyle.TextColor": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "DateStyle.TextAlignment": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "DateStyle.FontSize": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "DateStyle.FontFamily": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "DateStyle.FontWeight": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "DateStyle.FontStyle": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "DateStyle.FontStretch": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "DateStyle.CharacterSpacing": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "DateStyle.LineHeight": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "oldTaskbarOnWin11": {
+                      "kind": "DWord",
+                      "data": 0
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "taskbar-icon-size": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "taskbar-icon-size_1.3.11_459779.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.3.11"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1757250836
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "IconSize": {
+                      "kind": "DWord",
+                      "data": 20
+                    },
+                    "TaskbarHeight": {
+                      "kind": "DWord",
+                      "data": 40
+                    },
+                    "TaskbarButtonWidth": {
+                      "kind": "DWord",
+                      "data": 34
+                    },
+                    "IconSizeSmall": {
+                      "kind": "DWord",
+                      "data": 16
+                    },
+                    "TaskbarButtonWidthSmall": {
+                      "kind": "DWord",
+                      "data": 32
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "taskbar-notification-icon-spacing": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "taskbar-notification-icon-spacing_1.5_586764.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.5"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795777313
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "notificationIconWidth": {
+                      "kind": "DWord",
+                      "data": 25
+                    },
+                    "notificationIconRows": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "overflowIconWidth": {
+                      "kind": "DWord",
+                      "data": 25
+                    },
+                    "overflowIconsPerRow": {
+                      "kind": "DWord",
+                      "data": 5
+                    },
+                    "gridArrangement": {
+                      "kind": "String",
+                      "data": "rowFirstLeftToRight"
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "taskbar-tray-system-icon-tweaks": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "taskbar-tray-system-icon-tweaks_1.3.2_515094.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.3.2"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795776674
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "hideVolumeIcon": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideNetworkIcon": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideBatteryIcon": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "grayscaleBatteryIcon": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideMicrophoneIcon": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideGeolocationIcon": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideStudioEffectsIcon": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideRecallIcon": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideLanguageBar": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideLanguageSupplementaryIcons": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "hideBellIcon": {
+                      "kind": "String",
+                      "data": "never"
+                    },
+                    "showDesktopButtonWidth": {
+                      "kind": "DWord",
+                      "data": 12
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "windows-11-notification-center-styler": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "windows-11-notification-center-styler_1.8_701496.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "ShellExperienceHost.exe|ShellHost.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.8"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1773307282
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "theme": {
+                      "kind": "String",
+                      "data": "Matter"
+                    },
+                    "controlStyles[0].target": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "controlStyles[0].styles[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "styleConstants[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "resourceVariables[0].variableKey": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "resourceVariables[0].value": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "themeResourceVariables[0]": {
+                      "kind": "String",
+                      "data": ""
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "windows-11-start-menu-styler": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "windows-11-start-menu-styler_1.8_654433.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 0
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "StartMenuExperienceHost.exe|SearchHost.exe|SearchApp.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.8"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1774178341
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "theme": {
+                      "kind": "String",
+                      "data": "Fluent2Inspired"
+                    },
+                    "disableNewStartMenuLayout": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "controlStyles[0].target": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "controlStyles[0].styles[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "webContentStyles[0].target": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "webContentStyles[0].styles[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "webContentCustomJs": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "styleConstants[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "resourceVariables[0].variableKey": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "resourceVariables[0].value": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "themeResourceVariables[0]": {
+                      "kind": "String",
+                      "data": ""
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
+            "windows-11-taskbar-styler": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "windows-11-taskbar-styler_1.11.2_272528.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.11.2"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795973515
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "theme": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "styleConstants[0]": {
+                      "kind": "String",
+                      "data": "{\"controlStyles[0].target\":\"Taskbar.TaskbarFrame\",\"controlStyles[0].styles[1]\":\"HorizontalAlignment=Center\",\"controlStyles[0].styles[2]\":\"Width=Auto\",\"controlStyles[1].target\":\"Taskbar.TaskbarFrame > Grid#RootGrid\",\"controlStyles[1].styles[0]\":\"Margin=0,5,0,5\",\"controlStyles[1].styles[1]\":\"BorderThickness=1\",\"controlStyles[1].styles[2]\":\"BorderBrush:=<SolidColorBrush Color=\\\"{ThemeResource SurfaceStrokeColorDefault}\\\" Opacity=\\\"0.5\\\" />\",\"controlStyles[2].target\":\"Rectangle#BackgroundFill\",\"controlStyles[2].styles[0]\":\"Visibility=Collapsed\",\"controlStyles[3].target\":\"Rectangle#BackgroundStroke\",\"controlStyles[3].styles[0]\":\"Visibility=Collapsed\",\"controlStyles[4].target\":\"Taskbar.AugmentedEntryPointButton#AugmentedEntryPointButton > Taskbar.TaskListButtonPanel#ExperienceToggleButtonRootPanel\",\"controlStyles[4].styles[0]\":\"Margin=0\",\"controlStyles[5].target\":\"Grid#SystemTrayFrameGrid\",\"controlStyles[6].target\":\"SystemTray.ChevronIconView\",\"controlStyles[6].styles[0]\":\"Padding=0\",\"controlStyles[7].target\":\"SystemTray.NotifyIconView#NotifyItemIcon\",\"controlStyles[7].styles[0]\":\"Padding=0\",\"controlStyles[8].target\":\"SystemTray.OmniButton\",\"controlStyles[8].styles[0]\":\"Padding=0\",\"controlStyles[9].target\":\"SystemTray.CopilotIcon\",\"controlStyles[9].styles[0]\":\"Padding=0\",\"controlStyles[10].target\":\"SystemTray.OmniButton#NotificationCenterButton > Grid > ContentPresenter > ItemsPresenter > StackPanel > ContentPresenter > systemtray:IconView#SystemTrayIcon > Grid\",\"controlStyles[10].styles[0]\":\"Padding=4,0,4,0\",\"controlStyles[11].target\":\"SystemTray.IconView#SystemTrayIcon > Grid#ContainerGrid > ContentPresenter#ContentPresenter > Grid#ContentGrid > SystemTray.TextIconContent > Grid#ContainerGrid\",\"controlStyles[11].styles[0]\":\"Padding=0\",\"controlStyles[12].target\":\"SystemTray.StackListView#IconStack > ItemsPresenter > StackPanel > ContentPresenter > SystemTray.IconView#SystemTrayIcon\",\"controlStyles[12].styles[0]\":\"Padding=0\",\"controlStyles[13].target\":\"SystemTray.Stack#ShowDesktopStack\",\"controlStyles[13].styles[0]\":\"Margin=0,-4,-12,-4\",\"controlStyles[14].target\":\"Taskbar.Gripper#GripperControl\",\"controlStyles[14].styles[0]\":\"Width=Auto\",\"controlStyles[14].styles[1]\":\"MinWidth=24\",\"controlStyles[15].target\":\"SystemTray.SystemTrayFrame\",\"controlStyles[15].styles[0]\":\"HorizontalAlignment=1\",\"controlStyles[1].styles[3]\":\"CornerRadius=8\",\"controlStyles[1].styles[4]\":\"Background:=<WindhawkBlur BlurAmount=\\\"18\\\" TintColor=\\\"{ThemeResource SystemAccentColorDark3}\\\" TintOpacity=\\\"0.5\\\"/>\",\"controlStyles[0].styles[0]\":\"MaxWidth=1050\",\"controlStyles[0].styles[3]\":\"MinWidth=Auto\",\"controlStyles[15].styles[1]\":\"Margin=2000,0,0,0\",\"controlStyles[5].styles[0]\":\"Visibility=Collapsed\"}"
+                    },
+                    "controlStyles[0].target": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "controlStyles[0].styles[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "themeResourceVariables[0]": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "xamlDiagnosticsHandling": {
+                      "kind": "String",
+                      "data": "alert"
+                    },
+                    "resourceVariables[0].variableKey": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "resourceVariables[0].value": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "clickThroughTaskbar": {
+                      "kind": "DWord",
+                      "data": 0
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            }
+          }
+        },
+        "Settings": {
+          "values": {
+            "LoggingVerbosity": {
+              "kind": "DWord",
+              "data": 0
+            },
+            "Include": {
+              "kind": "String",
+              "data": ""
+            },
+            "Exclude": {
+              "kind": "String",
+              "data": ""
+            },
+            "ThreadAttachExempt": {
+              "kind": "String",
+              "data": ""
+            },
+            "InjectIntoCriticalProcesses": {
+              "kind": "DWord",
+              "data": 0
+            },
+            "InjectIntoIncompatiblePrograms": {
+              "kind": "DWord",
+              "data": 0
+            },
+            "InjectIntoGames": {
+              "kind": "DWord",
+              "data": 0
+            }
+          },
+          "keys": {}
+        }
+      }
+    },
+    "Settings": {
+      "values": {
+        "Language": {
+          "kind": "String",
+          "data": "en"
+        },
+        "LoggingVerbosity": {
+          "kind": "DWord",
+          "data": 0
+        },
+        "HideTrayIcon": {
+          "kind": "DWord",
+          "data": 1
+        },
+        "DontAutoShowToolkit": {
+          "kind": "DWord",
+          "data": 0
+        },
+        "ModTasksDialogDelay": {
+          "kind": "DWord",
+          "data": 2000
+        },
+        "SafeMode": {
+          "kind": "DWord",
+          "data": 0
+        },
+        "DevModeOptOut": {
+          "kind": "DWord",
+          "data": 0
+        },
+        "AlwaysCompileModsLocally": {
+          "kind": "DWord",
+          "data": 0
+        },
+        "DisableToolkitHotkey": {
+          "kind": "DWord",
+          "data": 0
+        },
+        "DevModeUsedAtLeastOnce": {
+          "kind": "DWord",
+          "data": 1
+        }
+      },
+      "keys": {}
+    }
+  }
+}

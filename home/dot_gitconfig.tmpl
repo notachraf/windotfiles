@@ -1,0 +1,32 @@
+[user]
+	name = {{ .name }}
+	email = {{ .email }}
+[credential "helperselector"]
+	selected = manager
+[init]
+	defaultBranch = main
+[core]
+	# Git for Windows default: CRLF in the working tree, LF in the repo.
+	autocrlf = true
+	editor = code --wait
+	# Windows OpenSSH, so keys come from the ssh-agent service.
+	sshCommand = C:/Windows/System32/OpenSSH/ssh.exe
+[pull]
+	rebase = true
+[rebase]
+	autoStash = true
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[diff]
+	colorMoved = default
+[merge]
+	conflictstyle = zdiff3
+[rerere]
+	enabled = true
+[help]
+	autocorrect = prompt
+# Machine-specific overrides, not tracked. Missing file is ignored.
+[include]
+	path = ~/.gitconfig.local

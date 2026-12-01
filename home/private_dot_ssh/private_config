@@ -1,0 +1,13 @@
+# Managed by windotfiles (chezmoi). Put your own hosts in ~/.ssh/config.local,
+# which isn't tracked, for example:
+#
+#   Host myserver
+#     HostName 203.0.113.10
+#     User me
+#     IdentityFile ~/.ssh/myserver_ed25519
+Include config.local
+
+Host *
+  # Load keys into Windows' ssh-agent service on first use.
+  AddKeysToAgent yes
+  ServerAliveInterval 60

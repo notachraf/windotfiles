@@ -1,0 +1,5 @@
+# Interactive Windows tweaks, offered once per machine (and again if the tweak list changes).
+# Run lib/Set-WindowsTweaks.ps1 directly to change them later.
+# tweaks: {{ joinPath .chezmoi.workingTree "lib" "Set-WindowsTweaks.ps1" | include | sha256sum }}
+& '{{ joinPath .chezmoi.workingTree "lib" "Set-WindowsTweaks.ps1" }}'
+exit 0

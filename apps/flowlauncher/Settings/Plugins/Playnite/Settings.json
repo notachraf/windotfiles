@@ -1,0 +1,6 @@
+{
+  "library_server_port": "38217",
+  "playnite_path": "%appdata%\\Playnite",
+  "hide_uninstalled": true,
+  "show_hidden": false
+}

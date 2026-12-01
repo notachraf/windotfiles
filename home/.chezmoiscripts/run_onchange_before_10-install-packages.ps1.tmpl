@@ -1,0 +1,8 @@
+# Interactive package picker. chezmoi reruns this whenever the catalog or a bundle changes.
+# catalog.json: {{ joinPath .chezmoi.workingTree "packages" "catalog.json" | include | sha256sum }}
+{{- range glob (joinPath .chezmoi.workingTree "packages" "*.ubundle") }}
+# {{ base . }}: {{ include . | sha256sum }}
+{{- end }}
+{{- $gist := get . "unigetuiGist" }}
+& '{{ joinPath .chezmoi.workingTree "lib" "Install-Packages.ps1" }}'{{ if $gist }} -Gist '{{ $gist }}'{{ end }}
+exit 0

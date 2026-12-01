@@ -1,0 +1,7 @@
+# Restore Windhawk mods + settings after packages are installed. Offered again whenever the backup changes.
+{{- $manifest := joinPath .chezmoi.workingTree "windhawk" "manifest.txt" }}
+{{- if stat $manifest }}
+# windhawk backup: {{ include $manifest | sha256sum }}
+& '{{ joinPath .chezmoi.workingTree "lib" "Restore-Windhawk.ps1" }}'
+{{- end }}
+exit 0

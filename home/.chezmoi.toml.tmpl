@@ -1,0 +1,14 @@
+{{- $name := promptStringOnce . "name" "Git user name" -}}
+{{- $email := promptStringOnce . "email" "Git email" -}}
+{{- $gist := promptStringOnce . "unigetuiGist" "UniGetUI cloud backup gist id or URL (optional, Enter to skip)" -}}
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+    unigetuiGist = {{ $gist | quote }}
+
+# Run .ps1 scripts with PowerShell 7 instead of Windows PowerShell 5.1.
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass"]
