@@ -1,3 +1,6 @@
 # Windhawk and app settings backups must round-trip byte for byte (no CRLF conversion).
 windhawk/** -text
 apps/** -text
+
+# Keep home/ byte-identical to the repo on every clone (chezmoi compares exact contents).
+home/** text eol=lf
