@@ -72,12 +72,13 @@ $tweaks = @(
             @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', 'SystemUsesLightTheme', 0)) }
 
     # Taskbar
-    # Moving the taskbar and the small taskbar came back in build 26300.8493 behind two features
-    # that Microsoft rolls out as an experiment: some PCs get them, others (a fresh VM) don't, and
+    # Moving the taskbar and the small taskbar came back behind two features that Microsoft rolls
+    # out as an experiment: some PCs get them, others (a fresh VM, a new 25H2 laptop) don't, and
     # there TaskbarLocation / TaskbarSize are ignored. Force both on with ViVeTool. Needs a reboot;
     # the layout tweaks below are re-applied once at the next sign-in (see Register-TaskbarReapply).
+    # Confirmed working on 25H2 (26200) and on 26300.8493+.
     @{ Id = 'taskbar.features'; Group = 'Taskbar'; Name = 'Turn on taskbar position + small taskbar features (needs reboot)'
-        Admin = $true; Reboot = $true; MinBuild = [version]'26300.8493'
+        Admin = $true; Reboot = $true; MinBuild = [version]'26200.0'
         Test = { -not @($taskbarFeatures | Where-Object { -not (Test-WindowsFeature $_) }).Count }
         Apply = {
             $vive = Get-ViVeTool -Install
@@ -284,6 +285,12 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 $nilesoft = Test-Path "$env:ProgramFiles\Nilesoft Shell\shell.exe"
 $classicMenu = $tweaks | Where-Object Id -eq 'explorer.classicmenu'
 
+# Moving or shrinking the taskbar is ignored until the ViVeTool features are on, so picking
+# either layout tweak turns them on too (ViVeTool is installed by that tweak if missing).
+$featuresTweak = $tweaks | Where-Object Id -eq 'taskbar.features'
+$needsFeatures = 'taskbar.top', 'taskbar.small'
+$featuresOn = -not $featuresTweak -or $Only -or (Test-Tweak $featuresTweak)
+
 # --- Pick ---------------------------------------------------------------------
 if ($Only) {
     $ids = $Only -split ','
@@ -297,7 +304,8 @@ else {
             [pscustomobject]@{
                 Label    = $t.Name
                 Note     = @(if ($t.Admin) { 'admin' }
-                             if ($nilesoft -and $t -eq $classicMenu -and -not $done) { 'always on: Nilesoft Shell needs it' }) -join ' · '
+                             if ($nilesoft -and $t -eq $classicMenu -and -not $done) { 'always on: Nilesoft Shell needs it' }
+                             if (-not $featuresOn -and $t.Id -in $needsFeatures) { 'turns on the taskbar features too' }) -join ' · '
                 Value    = $t
                 Checked  = -not $done
                 Disabled = $done
@@ -313,6 +321,10 @@ if ($null -eq $picked) { Write-Host 'Cancelled, no tweaks applied.' -ForegroundC
 if (-not $Only -and $nilesoft -and $classicMenu -notin $picked -and -not (Test-Tweak $classicMenu)) {
     Write-Host 'Nilesoft Shell is installed, so the classic right-click menu is applied too.' -ForegroundColor DarkGray
     $picked = @($picked) + $classicMenu
+}
+if (-not $featuresOn -and $featuresTweak -notin $picked -and ($picked | Where-Object Id -in $needsFeatures)) {
+    Write-Host 'Moving or shrinking the taskbar needs the taskbar features, so they are turned on too.' -ForegroundColor DarkGray
+    $picked = @($picked) + $featuresTweak
 }
 if ($picked.Count -eq 0) { Write-Host 'No tweaks selected.' -ForegroundColor Yellow; return }
 if ($DryRun) {
