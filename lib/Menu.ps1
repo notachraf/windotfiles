@@ -59,7 +59,7 @@ function Show-CheckboxMenu {
             [void]$sb.Append("$e[H")
             & $line "$e[1m$Title$reset  $e[36m$selectedCount selected$reset"
             $keys = '↑↓ move · Space toggle · ←→ fold/unfold · F fold all · A all · N none'
-            if ($hasDisabled) { $keys += " · H $(if ($hideDisabled) { 'show' } else { 'hide' }) installed" }
+            if ($hasDisabled) { $keys += " · H $(if ($hideDisabled) { 'show' } else { 'hide' }) $DisabledText" }
             & $line "$dim$keys · Enter confirm · Esc cancel$reset"
             $legend = '[x] selected   [ ] not selected'
             if ($hasDisabled) { $legend += "   ✓ $DisabledText (skipped)" }
@@ -84,7 +84,7 @@ function Show-CheckboxMenu {
                     }
                     $box = if ($on -eq $enabled.Count) { '[x]' } elseif ($on -gt 0) { '[-]' } else { '[ ]' }
                     $count = "$on/$($enabled.Count) selected"
-                    if ($doneCount) { $count += " · $doneCount installed" }
+                    if ($doneCount) { $count += " · $doneCount $DisabledText" }
                     $text = "$fold $box $($g.Name)  ($count)"
                     if ($text.Length -gt $width) { $text = $text.Substring(0, $width) }
                     $desc = ''

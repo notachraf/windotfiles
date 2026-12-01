@@ -4,7 +4,7 @@
     Pick Windows tweaks from a grouped list and apply them.
 
 .DESCRIPTION
-    Tweaks that are already applied start unchecked and are marked "already set".
+    Tweaks that are already applied are shown dimmed as "already set" and skipped.
     Tweaks that need admin rights are applied in one elevated window (a single UAC
     prompt). Every tweak is safe to apply again.
 
@@ -296,17 +296,17 @@ else {
             $done = Test-Tweak $t
             [pscustomobject]@{
                 Label    = $t.Name
-                Note     = @(if ($done) { 'already set' }; if ($t.Admin) { 'admin' }
+                Note     = @(if ($t.Admin) { 'admin' }
                              if ($nilesoft -and $t -eq $classicMenu -and -not $done) { 'always on: Nilesoft Shell needs it' }) -join ' · '
                 Value    = $t
                 Checked  = -not $done
-                Disabled = $false
+                Disabled = $done
             }
         }
         [pscustomobject]@{ Name = $groupName; Description = ''; Items = @($items); Collapsed = $false }
     }
     $picked = if ($All) { @($groups.Items | Where-Object Checked | ForEach-Object Value) }
-              else { Show-CheckboxMenu -Title 'Windows tweaks to apply' -Groups $groups }
+              else { Show-CheckboxMenu -Title 'Windows tweaks to apply' -Groups $groups -DisabledText 'already set' }
 }
 
 if ($null -eq $picked) { Write-Host 'Cancelled, no tweaks applied.' -ForegroundColor Yellow; return }
