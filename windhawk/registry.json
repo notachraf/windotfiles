@@ -840,7 +840,7 @@
                 },
                 "SettingsChangeTime": {
                   "kind": "DWord",
-                  "data": 1795640019
+                  "data": 1796429894
                 }
               },
               "keys": {
@@ -848,7 +848,7 @@
                   "values": {
                     "delayMs": {
                       "kind": "DWord",
-                      "data": 1
+                      "data": 200
                     },
                     "closeDelayMs": {
                       "kind": "DWord",
@@ -883,7 +883,7 @@
               "values": {
                 "LibraryFileName": {
                   "kind": "String",
-                  "data": "local@peripheral-battery_1.0.0_526396.dll"
+                  "data": "local@peripheral-battery_1.0.0_309664.dll"
                 },
                 "Disabled": {
                   "kind": "DWord",
@@ -3116,6 +3116,53 @@
                 }
               }
             },
+            "thinkpad-battery-controls": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "thinkpad-battery-controls_0.9.17_815924.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "0.9.17"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795956574
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {
+                    "backend": {
+                      "kind": "String",
+                      "data": "native"
+                    },
+                    "utilityPath": {
+                      "kind": "String",
+                      "data": ""
+                    }
+                  },
+                  "keys": {}
+                }
+              }
+            },
             "windows-11-notification-center-styler": {
               "values": {
                 "LibraryFileName": {
@@ -3340,6 +3387,44 @@
                   "keys": {}
                 }
               }
+            },
+            "winklok": {
+              "values": {
+                "LibraryFileName": {
+                  "kind": "String",
+                  "data": "winklok_1.3.0_598644.dll"
+                },
+                "Disabled": {
+                  "kind": "DWord",
+                  "data": 1
+                },
+                "Include": {
+                  "kind": "String",
+                  "data": "explorer.exe"
+                },
+                "Exclude": {
+                  "kind": "String",
+                  "data": ""
+                },
+                "Architecture": {
+                  "kind": "String",
+                  "data": "x86-64"
+                },
+                "Version": {
+                  "kind": "String",
+                  "data": "1.3.0"
+                },
+                "SettingsChangeTime": {
+                  "kind": "DWord",
+                  "data": 1795642642
+                }
+              },
+              "keys": {
+                "Settings": {
+                  "values": {},
+                  "keys": {}
+                }
+              }
             }
           }
         },
@@ -3443,6 +3528,10 @@
                     "tabMask": {
                       "kind": "DWord",
                       "data": 125
+                    },
+                    "tabOrder": {
+                      "kind": "DWord",
+                      "data": 1357216
                     }
                   },
                   "keys": {}
