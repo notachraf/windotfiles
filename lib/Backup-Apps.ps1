@@ -58,8 +58,6 @@ function Remove-IniKeys([string]$Text, [string[]]$Patterns) {
     -join $kept
 }
 
-# Start clean so settings you removed don't linger in the backup.
-if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
 New-Item -ItemType Directory -Path $Out -Force | Out-Null
 
 # Spicetify Marketplace keeps what it installed (theme, extensions, snippets) inside Spotify, not
@@ -88,11 +86,15 @@ if ($spicetifyRoot -and (Test-Path -LiteralPath $spicetifyRoot)) {
 }
 
 foreach ($app in $AppDefinitions) {
+    $dest = Join-Path $Out $app.Name
+    # An app that isn't on this PC keeps the backup made on another one.
     if (-not (Test-Path -LiteralPath $app.Root)) {
-        Write-Host "$($app.Label): not set up on this PC, skipped." -ForegroundColor DarkGray
+        $note = if (Test-Path -LiteralPath $dest) { 'kept its earlier backup' } else { 'skipped' }
+        Write-Host "$($app.Label): not set up on this PC, $note." -ForegroundColor DarkGray
         continue
     }
-    $dest = Join-Path $Out $app.Name
+    # Start this app clean so settings you removed don't linger in its backup.
+    if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
     $count = 0
     foreach ($rel in Get-AppFiles $app $app.Root) {
         $src = Join-Path $app.Root $rel
