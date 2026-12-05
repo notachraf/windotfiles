@@ -435,8 +435,13 @@ foreach ($app in $picked | Where-Object { $_ -notin $elevate }) {
                 # Nilesoft only replaces the classic (Win32) menus: register it, and -treat turns off the
                 # Windows 11 menu so desktop/file/folder menus use it too (taskbar works either way).
                 # No -restart here: Explorer started from this elevated window would run elevated.
+                # shell.exe exits with 1 even when shell.log says "Register completed successfully",
+                # so check that its COM class points at shell.dll instead of trusting the exit code.
                 $p = Start-Process $exe -ArgumentList '-register', '-treat' -Wait -PassThru
-                if ($p.ExitCode) { throw "shell.exe -register exited with $($p.ExitCode)." }
+                $dll = Join-Path (Split-Path $exe) 'shell.dll'
+                $clsidKey = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{BAE3934B-8A6A-4BFB-81BD-3FC599A1BAF1}\InprocServer32'
+                $registered = (Get-ItemProperty $clsidKey -ErrorAction SilentlyContinue).'(default)'
+                if ($registered -ne $dll) { throw "shell.exe -register exited with $($p.ExitCode) and shell.dll is not registered (see shell.log)." }
                 # -treat only sets the old CLSID; builds from Nov 2026 on also need the second one.
                 foreach ($clsid in '{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}', '{51668040-5e31-4023-bbe3-149163bd80f1}') {
                     $key = "HKCU:\Software\Classes\CLSID\$clsid\InprocServer32"
