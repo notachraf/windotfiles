@@ -185,11 +185,14 @@ $tweaks = @(
     # Optional: left unchecked in the menu. Downloads the language pack if missing; takes effect at sign-in.
     @{ Id = 'lang.enus'; Group = 'Language & keyboard'; Name = 'Windows display language: English (United States) (needs sign-out)'
         Admin = $true; Optional = $true
-        # Read the stored values: Get-SystemPreferredUILanguage reports the old language until sign-in,
-        # and can fail under pwsh 7 with RPC_E_CHANGED_MODE.
+        # The user's display language: the one waiting for sign-in if a change is pending, else the current one.
+        # Don't require the MUI\Settings or override values: Windows doesn't write them when English was
+        # installed or picked in Settings. Get-SystemPreferredUILanguage can fail under pwsh 7 (RPC_E_CHANGED_MODE).
         Test = {
-            $mui = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\MUI\Settings' -ErrorAction SilentlyContinue).PreferredUILanguages
-            @($mui)[0] -eq 'en-US' -and (Get-WinUILanguageOverride).Name -eq 'en-US'
+            $desktop = Get-ItemProperty 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue
+            $lang = @($desktop.PreferredUILanguagesPending)[0]
+            if (-not $lang) { $lang = [cultureinfo]::CurrentUICulture.Name }
+            $lang -eq 'en-US'
         }
         Apply = {
             # LanguagePackManagement's setters fail with E_ACCESSDENIED under pwsh 7, even elevated,
