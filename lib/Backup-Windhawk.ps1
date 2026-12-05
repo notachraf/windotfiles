@@ -20,11 +20,18 @@
 
     Run it whenever you change mods, then commit. No admin rights needed.
 
+    If Windhawk has no mods installed but the backup has some (Windhawk was just installed on
+    this PC), it stops instead of replacing the backup with an empty one. -Force saves anyway.
+
+.PARAMETER Force
+    Save even when no mods are installed and that would empty a backup that has mods.
+
 .EXAMPLE
     pwsh lib/Backup-Windhawk.ps1
 #>
 [CmdletBinding()]
 param(
+    [switch]$Force,
     [string]$Out = (Join-Path $PSScriptRoot '..' 'windhawk')
 )
 
@@ -76,6 +83,13 @@ function Copy-Folder([string]$From, [string]$To, [string]$Filter = '*', [string[
     $count
 }
 
+# A fresh Windhawk with no mods would replace a good backup with an empty one.
+$mods = @(Get-ChildItem "$regPath\Engine\Mods" -ErrorAction SilentlyContinue)
+$backedUp = @(Get-ChildItem "$Out\ModsSource" -Filter '*.wh.cpp' -File -ErrorAction SilentlyContinue).Count
+if (-not $mods.Count -and $backedUp -and -not $Force) {
+    throw "Windhawk has no mods installed on this PC, but the backup has $backedUp. Not replacing it (restore it with lib/Restore-Windhawk.ps1, or run this with -Force to empty it)."
+}
+
 # Start clean so mods you removed don't linger in the backup.
 if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
 New-Item -ItemType Directory -Path $Out -Force | Out-Null
@@ -84,8 +98,6 @@ $sources = Copy-Folder "$data\ModsSource" "$Out\ModsSource" '*.wh.cpp'
 # explorer-steam-games rebuilds its storage from the Steam games installed on each PC.
 $storage = Copy-Folder "$data\Engine\ModsWritable\mod-storage" "$Out\mod-storage" -SkipDirs 'explorer-steam-games'
 $drafts = Copy-Folder "$data\EditorWorkspace\Drafts" "$Out\Drafts"
-
-$mods = Get-ChildItem "$regPath\Engine\Mods"
 
 $tree = Export-RegTree $regPath
 

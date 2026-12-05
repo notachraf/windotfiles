@@ -105,7 +105,7 @@ VS Code isn't included: use its built-in Settings Sync.
 chezmoi update                 # pull from GitHub and apply
 chezmoi diff                   # preview what apply would change
 chezmoi re-add                 # copy configs you edited in place back into the repo
-pwsh lib/Backup-All.ps1        # snapshot Windhawk + app settings into the repo
+pwsh lib/Backup-All.ps1 -Windhawk -Only flowlauncher   # snapshot what you name into the repo (-All for everything)
 ```
 
 Re-run any part on its own:
@@ -128,7 +128,7 @@ Scripts that change things accept `-DryRun`.
    irm https://raw.githubusercontent.com/<you>/windotfiles/main/bootstrap.ps1 | iex
    ```
 2. **Edit** [`packages/catalog.json`](packages/catalog.json) to choose your apps and which ones are pre-checked.
-3. **Snapshot** your own Windhawk and app settings with `pwsh lib/Backup-All.ps1`, then commit `apps/` and `windhawk/`.
+3. **Snapshot** your own Windhawk and app settings with `pwsh lib/Backup-All.ps1 -All`, then commit `apps/` and `windhawk/`.
 4. **Rehearse** with `pwsh lib/Test-Bootstrap.ps1 -Repo .`. It applies everything to a temporary fake home folder in dry-run mode.
 
 Machine-specific settings go in untracked files: `~/.gitconfig.local` and `~/.ssh/config.local`.
@@ -182,7 +182,7 @@ To make one the default, copy it over `home/dot_config/fastfetch/config.jsonc` a
 
 `windhawk/` holds every mod's source (including `local@` mods), editor drafts, mod storage files such as theme images, and the `HKLM\SOFTWARE\Windhawk` registry tree as `registry.json`. That tree records which mods are installed and enabled, and their settings.
 
-- **Back up:** `pwsh lib/Backup-Windhawk.ps1`. Compiled DLLs, symbol caches and the data mods collect while they run (history, per-user storage) are left out.
+- **Back up:** `pwsh lib/Backup-Windhawk.ps1` (or `Backup-All.ps1 -Windhawk`). If Windhawk has no mods installed but the backup has some, it stops rather than empty the backup (`-Force` overrides). Compiled DLLs, symbol caches and the data mods collect while they run (history, per-user storage) are left out.
 - **Restore:** runs after Windhawk is installed and shows a checklist of the backed-up mods, each with a short description. Mods that were enabled in the backup start checked and disabled ones start unchecked. Only the checked mods are restored, and they are restored enabled (`-Only id1,id2` skips the checklist, `-Yes` restores everything as backed up). It needs one UAC prompt, then compiles each mod with Windhawk's bundled compiler, which takes a minute or two. Mods aren't compiled on ARM64 PCs: recompile them in Windhawk.
 
 </details>
@@ -194,7 +194,7 @@ To make one the default, copy it over `home/dot_config/fastfetch/config.jsonc` a
 
 These apps rewrite their own settings files all the time, so `apps/` holds a snapshot instead of live files. [`lib/Apps.ps1`](lib/Apps.ps1) defines which files are kept for each app. Add an app there and both backup and restore pick it up.
 
-The backup leaves out history, caches, window positions and anything that looks like a password or token. Paths into your user folder are saved as `%USERPROFILE%`. Restore shows a checklist of the installed apps. For each app you keep, it stops the app, copies the settings back and starts the app again.
+The backup only saves the apps you name (`-Only flowlauncher,notepadpp`, or `-All`), so an app you just installed, still on default settings, can't replace its backup. Apps you don't name, or that aren't installed, keep their backup as it is. It leaves out history, caches, window positions and anything that looks like a password or token. Paths into your user folder are saved as `%USERPROFILE%`. Restore shows a checklist of the installed apps. For each app you keep, it stops the app, copies the settings back and starts the app again.
 
 | App | Notes |
 | --- | --- |
@@ -207,7 +207,7 @@ The backup leaves out history, caches, window positions and anything that looks 
 | Sublime Text | `Packages\User`. Package Control installs the rest on the next start. |
 | qBittorrent | `qBittorrent.ini` (without Web UI credentials or the network adapter), categories, RSS. Merged into the PC's own config. |
 
-When the last backup is over a week old and an app's settings have changed, your PowerShell profile prints a one-line reminder to back up.
+When the last backup is over a week old and an app's settings have changed, your PowerShell profile prints a one-line reminder with the backup command for the apps that changed.
 
 </details>
 

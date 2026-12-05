@@ -18,18 +18,46 @@
     Nilesoft Shell keeps its config (shell.nss and the .nss files it imports) next to the app
     in Program Files. Only those .nss files are copied, not the program.
 
-    Run it whenever you change those apps' settings, then commit. No admin rights needed.
+    Run it whenever you change an app's settings, naming that app, then commit. No admin
+    rights needed.
+
+    You have to say which apps to save (-Only or -All). An app that was just installed and
+    has no settings yet would otherwise replace its good backup with defaults.
+
+.PARAMETER Only
+    The apps to save, by name (powertoys, flowlauncher, spicetify, nilesoft, claude,
+    notepadpp, sublime, qbittorrent). The other apps' backups are left as they are.
+
+.PARAMETER All
+    Save every app that's set up on this PC.
 
 .EXAMPLE
-    pwsh lib/Backup-Apps.ps1
+    pwsh lib/Backup-Apps.ps1 -Only flowlauncher,notepadpp
+
+.EXAMPLE
+    pwsh lib/Backup-Apps.ps1 -All
 #>
 [CmdletBinding()]
 param(
+    [string[]]$Only,
+    [switch]$All,
     [string]$Out = (Join-Path $PSScriptRoot '..' 'apps')
 )
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Apps.ps1')
+
+# pwsh -File passes "a,b" as one string, so split on commas here.
+$Only = @($Only -split ',' | ForEach-Object Trim | Where-Object { $_ })
+if (-not $Only -and -not $All) {
+    Write-Host 'Say which apps to back up, so an app with no settings yet on this PC does not replace its backup:' -ForegroundColor Yellow
+    Write-Host "  pwsh lib/Backup-Apps.ps1 -Only $($AppDefinitions.Name -join ',')"
+    Write-Host '  pwsh lib/Backup-Apps.ps1 -All'
+    exit 1
+}
+$unknown = @($Only | Where-Object { $_ -notin $AppDefinitions.Name })
+if ($unknown) { throw "Unknown app: $($unknown -join ', '). The apps are: $($AppDefinitions.Name -join ', ')." }
+$selected = if ($All) { $AppDefinitions } else { $AppDefinitions | Where-Object Name -in $Only }
 
 # Never put sign-in data in git.
 $secretNames = '*auth*', '*token*', '*secret*', '*credential*', '*password*', '*cookie*'
@@ -64,7 +92,7 @@ New-Item -ItemType Directory -Path $Out -Force | Out-Null
 # in files. Its Settings → Back up → Export copies them to the clipboard (or saves
 # marketplace-settings-<date>.json, which comes out empty on older Spotify). Keep that export
 # next to the Spicetify config, where it's backed up below.
-$spicetifyRoot = ($AppDefinitions | Where-Object Name -eq 'spicetify').Root
+$spicetifyRoot = ($selected | Where-Object Name -eq 'spicetify').Root
 $kept = "$spicetifyRoot\marketplace-settings.json"
 if ($spicetifyRoot -and (Test-Path -LiteralPath $spicetifyRoot)) {
     if ((Test-Path $kept) -and (Get-Item $kept).Length -eq 0) { Remove-Item $kept }   # an earlier empty export
@@ -85,7 +113,7 @@ if ($spicetifyRoot -and (Test-Path -LiteralPath $spicetifyRoot)) {
     }
 }
 
-foreach ($app in $AppDefinitions) {
+foreach ($app in $selected) {
     $dest = Join-Path $Out $app.Name
     # An app that isn't on this PC keeps the backup made on another one.
     if (-not (Test-Path -LiteralPath $app.Root)) {

@@ -49,7 +49,7 @@ try {
     # What to compare: live folder, files to look at, and where their copies are in the repo.
     $sets = @(
         foreach ($app in $AppDefinitions) {
-            [pscustomobject]@{ Label = $app.Label; Root = $app.Root; Watch = $app.Watch; Include = $app.Include; Exclude = $app.Exclude
+            [pscustomobject]@{ Label = $app.Label; Name = $app.Name; Root = $app.Root; Watch = $app.Watch; Include = $app.Include; Exclude = $app.Exclude
                 Copy = "$repo\apps\$($app.Name)"; Manifest = "$repo\apps\manifest.txt" }
         }
         [pscustomobject]@{ Label = 'Windhawk'; Root = 'C:\ProgramData\Windhawk\ModsSource'; Watch = , '*.wh.cpp'; Include = $null; Exclude = $null
@@ -57,7 +57,7 @@ try {
         [pscustomobject]@{ Label = 'Windhawk'; Root = 'C:\ProgramData\Windhawk\EditorWorkspace\Drafts'; Watch = '*', '*\*'; Include = $null; Exclude = $null
             Copy = "$repo\windhawk\Drafts"; Manifest = "$repo\windhawk\manifest.txt" }
         # npx skills records each skill you add here; the backup saves it as apps\claude\skill-lock.json.
-        [pscustomobject]@{ Label = 'Claude Code'; Root = "$HOME\.agents"; Watch = , '.skill-lock.json'; Include = $null; Exclude = $null
+        [pscustomobject]@{ Label = 'Claude Code'; Name = 'claude'; Root = "$HOME\.agents"; Watch = , '.skill-lock.json'; Include = $null; Exclude = $null
             Copy = "$repo\apps\claude"; CopyName = 'skill-lock.json'; Manifest = "$repo\apps\manifest.txt" }
     )
 
@@ -99,7 +99,7 @@ try {
                 if ($changed) { break }
             }
             if ($changed) {
-                $stale[$set.Label] = $true
+                $stale[$set.Label] = $set.Name   # null for Windhawk
                 if ($since -lt $oldest) { $oldest = $since }
             }
         }
@@ -112,6 +112,10 @@ try {
     }
     $age = [int][Math]::Floor(($now - $oldest).TotalDays)
     $script = (Join-Path $PSScriptRoot 'Backup-All.ps1') -replace "^$([regex]::Escape($HOME))", '~'
+    # Backup-All only saves what it's told to, so name what changed.
+    if ($stale.Contains('Windhawk')) { $script += ' -Windhawk' }
+    $names = @($stale.Values | Where-Object { $_ } | Select-Object -Unique)
+    if ($names) { $script += " -Only $($names -join ',')" }
     $e = [char]27
     # [Console] rather than Write-Host, which costs ~35 ms the first time.
     [Console]::WriteLine("$e[2;33mwindotfiles: $($stale.Keys -join ', ') settings changed since last backup ($age days ago) — run $script$e[0m")
