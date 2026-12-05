@@ -12,7 +12,7 @@
     Apply these tweak ids without showing the menu (used for the elevated run).
 
 .PARAMETER All
-    Apply every tweak that is not set yet, without the menu.
+    Apply every tweak that is not set yet (except optional ones), without the menu.
 
 .EXAMPLE
     pwsh lib/Set-WindowsTweaks.ps1
@@ -33,14 +33,16 @@ $explorerKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'
 $adv = "$explorerKey\Advanced"
 $cdm = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
 
-# Each tweak: Id, Group, Name, Admin, and either Reg (list of @(path, name, value))
+# Each tweak: Id, Group, Name, Admin, Optional (unchecked by default), and either Reg (list of @(path, name, value))
 # or custom Test/Apply script blocks. Restart = Explorer must restart to show it.
 $tweaks = @(
     # Explorer basics
     @{ Id = 'explorer.extensions'; Group = 'Explorer basics'; Name = 'Show file extensions'; Restart = $true
         Reg = @(, @($adv, 'HideFileExt', 0)) }
-    @{ Id = 'explorer.hidden'; Group = 'Explorer basics'; Name = 'Show hidden files'; Restart = $true
-        Reg = @(, @($adv, 'Hidden', 1)) }
+    @{ Id = 'explorer.hidden'; Group = 'Explorer basics'; Name = 'Show hidden and system files'; Restart = $true
+        Reg = @(
+            @($adv, 'Hidden', 1),
+            @($adv, 'ShowSuperHidden', 1)) }
     @{ Id = 'explorer.thispc'; Group = 'Explorer basics'; Name = 'Open Explorer on "This PC"'
         Reg = @(, @($adv, 'LaunchTo', 1)) }
     @{ Id = 'explorer.classicmenu'; Group = 'Explorer basics'; Name = 'Classic right-click menu (Windows 10 style)'; Restart = $true
@@ -160,6 +162,66 @@ $tweaks = @(
             @($adv, 'VirtualDesktopAltTabFilter', 1)) }
     @{ Id = 'multitask.noshake'; Group = 'Multitasking'; Name = 'No title bar shake to minimise other windows'
         Reg = @(, @($adv, 'DisallowShaking', 1)) }
+
+    # Clipboard (Settings > System > Clipboard). Syncing needs a Microsoft account sign-in.
+    @{ Id = 'clipboard.history'; Group = 'Clipboard'; Name = 'Clipboard history (Win+V)'
+        Reg = @(, @('HKCU:\Software\Microsoft\Clipboard', 'EnableClipboardHistory', 1)) }
+    @{ Id = 'clipboard.sync'; Group = 'Clipboard'; Name = 'Clipboard history across your devices'
+        Reg = @(
+            @('HKCU:\Software\Microsoft\Clipboard', 'EnableCloudClipboard', 1),
+            @('HKCU:\Software\Microsoft\Clipboard', 'CloudClipboardAutomaticUpload', 1)) }
+
+    # Lock screen & Start (Settings > Personalisation)
+    @{ Id = 'lock.nowidgets'; Group = 'Lock screen & Start'; Name = 'No widgets on the lock screen'
+        Reg = @(, @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Lock Screen', 'LockScreenWidgetsEnabled', 0)) }
+    # ShowRecentList is "Show recently added apps"; Start_TrackDocs is "Show recommended files in
+    # Start, recent files in File Explorer, and items in Jump Lists".
+    @{ Id = 'start.norecent'; Group = 'Lock screen & Start'; Name = 'No recent apps or files in Start, Explorer and Jump Lists'; Restart = $true
+        Reg = @(
+            @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Start', 'ShowRecentList', 0),
+            @($adv, 'Start_TrackDocs', 0)) }
+
+    # Language & keyboard (Settings > Time & language > Language & region)
+    # Optional: left unchecked in the menu. Downloads the language pack if missing; takes effect at sign-in.
+    @{ Id = 'lang.enus'; Group = 'Language & keyboard'; Name = 'Windows display language: English (United States) (needs sign-out)'
+        Admin = $true; Optional = $true
+        # Read the stored values: Get-SystemPreferredUILanguage reports the old language until sign-in,
+        # and can fail under pwsh 7 with RPC_E_CHANGED_MODE.
+        Test = {
+            $mui = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\MUI\Settings' -ErrorAction SilentlyContinue).PreferredUILanguages
+            @($mui)[0] -eq 'en-US' -and (Get-WinUILanguageOverride).Name -eq 'en-US'
+        }
+        Apply = {
+            # LanguagePackManagement's setters fail with E_ACCESSDENIED under pwsh 7, even elevated,
+            # but work in Windows PowerShell 5.1, so run them there.
+            if (-not (Get-InstalledLanguage -Language en-US -ErrorAction SilentlyContinue)) {
+                Write-Host '  Downloading the English (United States) language pack…' -ForegroundColor DarkGray
+            }
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -Command @'
+$ErrorActionPreference = 'Stop'
+if (-not (Get-InstalledLanguage -Language en-US -ErrorAction SilentlyContinue)) { Install-Language en-US | Out-Null }
+Set-SystemPreferredUILanguage en-US
+'@ | Out-Host
+            if ($LASTEXITCODE) { throw "Windows PowerShell could not set the system language (exit $LASTEXITCODE)" }
+            Set-WinUILanguageOverride en-US
+            # Put en-US first in the preferred languages list, keeping its keyboards.
+            $list = Get-WinUserLanguageList
+            $us = $list | Where-Object LanguageTag -eq 'en-US'
+            if ($us) { [void]$list.Remove($us); $list.Insert(0, $us) } else { $list.Insert(0, 'en-US') }
+            Set-WinUserLanguageList $list -Force
+        } }
+    # 0409:0000040C = the French (Legacy, AZERTY) layout under English (United States), replacing US QWERTY.
+    @{ Id = 'lang.azerty'; Group = 'Language & keyboard'; Name = 'Keyboard: French (Legacy, AZERTY), replacing US QWERTY'
+        # The cmdlet emits the whole list as one object: store it first so the pipe enumerates it.
+        Test = { $list = Get-WinUserLanguageList; ($list | Where-Object LanguageTag -eq 'en-US').InputMethodTips -contains '0409:0000040C' }
+        Apply = {
+            $list = Get-WinUserLanguageList
+            if (-not ($list | Where-Object LanguageTag -eq 'en-US')) { $list.Add('en-US') }
+            $us = $list | Where-Object LanguageTag -eq 'en-US'
+            $us.InputMethodTips.Clear()
+            $us.InputMethodTips.Add('0409:0000040C')
+            Set-WinUserLanguageList $list -Force
+        } }
 
     # Dev settings
     @{ Id = 'dev.devmode'; Group = 'Developer settings'; Name = 'Developer Mode (symlinks without admin)'; Admin = $true
@@ -329,14 +391,15 @@ else {
                              if ($nilesoft -and $t -eq $classicMenu -and -not $done) { 'always on: Nilesoft Shell needs it' }
                              if (-not $featuresOn -and $t.Id -in $needsFeatures) { 'turns on the taskbar features too' }) -join ' · '
                 Value    = $t
-                Checked  = -not $done
+                Checked  = -not $done -and -not $t.Optional
                 Disabled = $done
             }
         }
         [pscustomobject]@{ Name = $groupName; Description = ''; Items = @($items); Collapsed = $false }
     }
-    $picked = if ($All) { @($groups.Items | Where-Object Checked | ForEach-Object Value) }
-              else { Show-CheckboxMenu -Title 'Windows tweaks to apply' -Groups $groups -DisabledText 'already set' }
+    # Assign inside the branches: `$x = if …` turns an empty array into $null, which reads as Cancelled.
+    if ($All) { $picked = @($groups.Items | Where-Object Checked | ForEach-Object Value) }
+    else { $picked = Show-CheckboxMenu -Title 'Windows tweaks to apply' -Groups $groups -DisabledText 'already set' }
 }
 
 if ($null -eq $picked) { Write-Host 'Cancelled, no tweaks applied.' -ForegroundColor Yellow; return }
@@ -392,6 +455,9 @@ if (-not $Only -and ($picked | Where-Object Restart)) {
 }
 if ($picked | Where-Object Id -eq 'dev.wsl') {
     Write-Host 'Reboot to finish enabling WSL.' -ForegroundColor Yellow
+}
+if ($picked | Where-Object Id -eq 'lang.enus') {
+    Write-Host 'Sign out and back in to switch the display language.' -ForegroundColor Yellow
 }
 if (($picked | Where-Object Id -eq 'taskbar.features') -and -not (Test-Tweak ($tweaks | Where-Object Id -eq 'taskbar.features'))) {
     Write-Host 'The taskbar features could not be confirmed as enabled.' -ForegroundColor Red
