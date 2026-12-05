@@ -76,7 +76,7 @@ From a clone it uses the local files: `pwsh lib/Install-Terminal.ps1`. `-SkipPac
 | **Terminal** | Windows Terminal settings with JetBrainsMono Nerd Font. |
 | **Git & SSH** | Sensible git defaults (rebase on pull, zdiff3, rerere) and Windows OpenSSH with the `ssh-agent` service. |
 | **WSL** | `.wslconfig` with mirrored networking. Memory and CPU limits are calculated for each machine. |
-| **Windows tweaks** | An opt-in menu: Explorer, dark mode, taskbar layout, multitasking, clipboard, lock screen and Start, language and keyboard, developer settings and privacy. |
+| **Windows tweaks** | An opt-in menu: Explorer, dark mode, taskbar layout, multitasking, clipboard, lock screen and Start, language and keyboard, uninstalling OneDrive, developer settings and privacy. |
 | **Windhawk** | Mod sources and settings. Every mod is recompiled from source on restore. |
 | **App settings** | PowerToys, Flow Launcher, Spicetify, Nilesoft Shell, Claude Code, Notepad++, Sublime Text and qBittorrent. |
 

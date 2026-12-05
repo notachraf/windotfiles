@@ -223,6 +223,26 @@ Set-SystemPreferredUILanguage en-US
             Set-WinUserLanguageList $list -Force
         } }
 
+    # Preinstalled apps
+    # Optional. Files already on this PC stay in the OneDrive folder. Refuses while known folders
+    # (Desktop, Documents…) are backed up into OneDrive: they would keep pointing there, and their
+    # cloud-only files could no longer be opened.
+    @{ Id = 'apps.onedrive'; Group = 'Preinstalled apps'; Name = 'Uninstall OneDrive'; Optional = $true; Restart = $true
+        Test = { -not (Get-OneDriveUninstall) }
+        Apply = {
+            $backedUp = @(Get-OneDriveBackedUpFolders)
+            if ($backedUp) { throw "$($backedUp -join ', ') are backed up into OneDrive. Turn off the folder backup in OneDrive's settings first" }
+            Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force
+            foreach ($cmd in Get-OneDriveUninstall) {
+                if ($cmd -notmatch '^\s*"([^"]+)"\s*(.*)$') { throw "unexpected uninstall command: $cmd" }
+                $proc = Start-Process $Matches[1] -ArgumentList $Matches[2] -Wait -PassThru
+                if ($proc.ExitCode) { throw "OneDriveSetup exited with code $($proc.ExitCode)" }
+            }
+            # Stop it reinstalling itself for this user at the next sign-in.
+            Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name OneDriveSetup -ErrorAction SilentlyContinue
+            if (Get-OneDriveUninstall) { throw 'OneDrive is still installed after running its uninstaller' }
+        } }
+
     # Dev settings
     @{ Id = 'dev.devmode'; Group = 'Developer settings'; Name = 'Developer Mode (symlinks without admin)'; Admin = $true
         Reg = @(, @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock', 'AllowDevelopmentWithoutDevLicense', 1)) }
@@ -338,6 +358,26 @@ function Register-TaskbarReapply([string[]]$Ids) {
     if (-not $Ids) { return }
     $cmd = "pwsh -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Only $($Ids -join ',') -RestartExplorer"
     Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'windotfiles-taskbar' -Value $cmd
+}
+
+# OneDrive's uninstall commands: per user (HKCU) and per machine (HKLM, adds /allusers).
+function Get-OneDriveUninstall {
+    foreach ($root in 'HKCU:\Software', 'HKLM:\SOFTWARE', 'HKLM:\SOFTWARE\WOW6432Node') {
+        (Get-ItemProperty "$root\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe" -ErrorAction SilentlyContinue).UninstallString |
+            Where-Object { $_ }
+    }
+}
+
+# Known folders (Desktop, Documents…) that OneDrive's folder backup moved into a OneDrive folder.
+function Get-OneDriveBackedUpFolders {
+    $roots = @($env:OneDrive, $env:OneDriveConsumer, $env:OneDriveCommercial) +
+        @(Get-ItemProperty 'HKCU:\Software\Microsoft\OneDrive\Accounts\*' -ErrorAction SilentlyContinue | ForEach-Object UserFolder) |
+        Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') + '\' } | Select-Object -Unique
+    $key = Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
+    foreach ($name in $key.Property) {
+        $path = [Environment]::ExpandEnvironmentVariables([string]$key.GetValue($name, '', 'DoNotExpandEnvironmentNames')).TrimEnd('\') + '\'
+        if ($roots | Where-Object { $path.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }) { $name }
+    }
 }
 
 function Test-RegValue($Path, $Name, $Value) {
