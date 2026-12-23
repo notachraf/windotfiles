@@ -22,6 +22,8 @@ rendered as real XAML elements inside the Windows 11 taskbar.
 * Left-click a pill to switch to that desktop. Mouse wheel over the pills
   (or, optionally, anywhere on the taskbar except the system tray) switches
   to the next/previous desktop.
+* Switches use the native slide animation (like Ctrl+Win+Left/Right), or
+  can be made instant.
 * Right-click the pills to open Task View (the desktops overview), optional.
 * Follows the taskbar's dark/light theme; colors, sizes and spacing are
   configurable.
@@ -156,6 +158,11 @@ distance) or is fullscreen on its monitor, and translucent otherwise.
     $name: Colors
     $description: "#RRGGBB or #AARRGGBB. Empty = theme default"
   $name: Appearance
+- switching:
+  - animate: true
+    $name: Animate desktop switches
+    $description: Slide animation like Ctrl+Win+Left/Right. Disable for instant switches (snappier with the mouse wheel)
+  $name: Desktop switching
 - mouse:
   - wheel: true
     $name: Mouse wheel switches desktops
@@ -262,6 +269,7 @@ struct Settings {
     std::wstring inactiveForeground;
     std::wstring hoverBackground;
     std::wstring containerBorder;
+    bool animateSwitch;
     bool mouseWheel;
     bool wheelWholeTaskbar;
     bool wheelWrap;
@@ -313,6 +321,7 @@ void LoadSettings() {
     g_settings.inactiveForeground = GetStringSetting(L"appearance.colors.inactiveForeground");
     g_settings.hoverBackground = GetStringSetting(L"appearance.colors.hoverBackground");
     g_settings.containerBorder = GetStringSetting(L"appearance.colors.containerBorder");
+    g_settings.animateSwitch = Wh_GetIntSetting(L"switching.animate");
     g_settings.mouseWheel = Wh_GetIntSetting(L"mouse.wheel");
     g_settings.wheelWrap = Wh_GetIntSetting(L"mouse.wheelWrap");
     g_settings.rightClickTaskView = Wh_GetIntSetting(L"mouse.rightClickTaskView");
@@ -509,6 +518,50 @@ FrameworkElement FindChildByClassName(FrameworkElement element, PCWSTR cls) {
     });
 }
 
+// The element itself or a descendant. Breadth-first, so the shallowest match
+// wins and we don't walk deep into the taskbar's item subtrees.
+// Layouts seen for XamlRoot.Content():
+//   up to 26200:        Grid > { Taskbar.TaskbarFrame, SystemTray.SystemTrayFrame }
+//   26300.10251 (Dec 2026): Taskbar.TaskbarFrame itself; the tray isn't in
+//                       this tree at all (see IsOverSystemTray).
+FrameworkElement FindSelfOrDescendantByClassName(FrameworkElement element,
+                                                 PCWSTR cls,
+                                                 int maxDepth) {
+    if (winrt::get_class_name(element) == cls) return element;
+    std::vector<FrameworkElement> level{element};
+    for (int depth = 0; depth < maxDepth && !level.empty(); depth++) {
+        std::vector<FrameworkElement> next;
+        for (auto& e : level) {
+            int n = Media::VisualTreeHelper::GetChildrenCount(e);
+            for (int i = 0; i < n; i++) {
+                auto c = Media::VisualTreeHelper::GetChild(e, i)
+                             .try_as<FrameworkElement>();
+                if (!c) continue;
+                if (winrt::get_class_name(c) == cls) return c;
+                next.push_back(c);
+            }
+        }
+        level = std::move(next);
+    }
+    return nullptr;
+}
+
+// Diagnostics: logs the top of the visual tree (class#name), to make the next
+// taskbar layout change easy to adapt to.
+void LogVisualTree(FrameworkElement element, int maxDepth, int depth = 0) {
+    if (depth > maxDepth) return;
+    std::wstring indent(depth * 2, L' ');
+    Wh_Log(L"[ui]   %s%s#%s", indent.c_str(),
+           winrt::get_class_name(element).c_str(), element.Name().c_str());
+    int n = Media::VisualTreeHelper::GetChildrenCount(element);
+    for (int i = 0; i < n; i++) {
+        if (auto c = Media::VisualTreeHelper::GetChild(element, i)
+                         .try_as<FrameworkElement>()) {
+            LogVisualTree(c, maxDepth, depth + 1);
+        }
+    }
+}
+
 // ============================================================================
 // Virtual desktop operations (worker thread, MTA)
 // ============================================================================
@@ -527,20 +580,22 @@ const GUID IID_IVirtualDesktop_Local = {
 //   4 MoveViewToDesktop(IApplicationView*, IVirtualDesktop*)
 //   7 GetDesktops(IObjectArray**)
 //   9 SwitchDesktop(IVirtualDesktop*)
-// CreateDesktop(IVirtualDesktop**) moved by one in 26100 when
-// SwitchDesktopAndMoveForegroundView was inserted at slot 10.
+// CreateDesktop(IVirtualDesktop**) and everything after it moved by one in
+// 26100 when SwitchDesktopAndMoveForegroundView was inserted at slot 10,
+// including SwitchDesktopWithAnimation(IVirtualDesktop*) (21 -> 22).
 struct VdmiVersion {
     PCWSTR name;
     GUID iid;
     int vtCreateDesktop;
+    int vtSwitchDesktopWithAnimation;
 };
 const VdmiVersion kVdmiVersions[] = {
     {L"26100+ (24H2/25H2)",
      {0x53F5CA0B, 0x158F, 0x4124, {0x90, 0x0C, 0x05, 0x71, 0x58, 0x06, 0x0B, 0x27}},
-     11},
+     11, 22},
     {L"22621/22631 (22H2/23H2)",
      {0xA3175F2D, 0x239C, 0x4BD2, {0x8A, 0xA0, 0xEE, 0xBA, 0x8B, 0x0B, 0x13, 0x8E}},
-     10},
+     10, 21},
 };
 
 constexpr int kVt_VDMI_MoveViewToDesktop = 4;
@@ -719,8 +774,10 @@ HRESULT GetDesktopAt(int index,
 
 HRESULT SwitchToDesktopObject(IUnknown* desktop) {
     using SwitchDesktop_t = HRESULT(STDMETHODCALLTYPE*)(void*, IUnknown*);
-    return VtFn<SwitchDesktop_t>(g_vdmi, kVt_VDMI_SwitchDesktop)(g_vdmi,
-                                                                 desktop);
+    int slot = g_settings.animateSwitch
+                   ? g_vdmiVersion->vtSwitchDesktopWithAnimation
+                   : kVt_VDMI_SwitchDesktop;
+    return VtFn<SwitchDesktop_t>(g_vdmi, slot)(g_vdmi, desktop);
 }
 
 // ----------------------------------------------------------------------------
@@ -2222,16 +2279,30 @@ bool IsOverElement(FrameworkElement const& el, HWND hwnd, POINT screenPt) {
 
 // "Anywhere on the taskbar" mode: everything except the system tray, so the
 // tray keeps its own wheel behaviour (e.g. volume on the speaker icon).
-bool IsOverTaskbarArea(PillHost& h, POINT screenPt) {
-    if (!h.rootGrid) return false;
+bool IsOverSystemTray(PillHost& h, POINT screenPt) {
     auto xamlRoot = h.rootGrid.XamlRoot();
     if (!xamlRoot) return false;
     if (auto content = xamlRoot.Content().try_as<FrameworkElement>()) {
-        auto tray =
-            FindChildByClassName(content, L"SystemTray.SystemTrayFrame");
-        if (tray && IsOverElement(tray, h.hwnd, screenPt)) return false;
+        if (auto tray = FindSelfOrDescendantByClassName(
+                content, L"SystemTray.SystemTrayFrame", 6)) {
+            return IsOverElement(tray, h.hwnd, screenPt);
+        }
     }
-    return true;
+    // 26300+: the tray isn't in the taskbar's XAML tree. On the primary
+    // taskbar, the legacy TrayNotifyWnd child still covers the tray area.
+    if (HWND tray = FindWindowEx(h.hwnd, nullptr, L"TrayNotifyWnd", nullptr)) {
+        RECT rc;
+        if (IsWindowVisible(tray) && GetWindowRect(tray, &rc) &&
+            PtInRect(&rc, screenPt)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool IsOverTaskbarArea(PillHost& h, POINT screenPt) {
+    if (!h.rootGrid) return false;
+    return !IsOverSystemTray(h, screenPt);
 }
 
 // Win32 path: on the Windows 11 taskbar, WM_MOUSEWHEEL is delivered to the
@@ -2301,9 +2372,11 @@ bool InjectIntoXamlRoot(XamlRoot xamlRoot, bool primary, HWND hWnd) {
     auto content = xamlRoot.Content().try_as<FrameworkElement>();
     if (!content) return false;
 
-    FrameworkElement frame = FindChildByClassName(content, L"Taskbar.TaskbarFrame");
+    FrameworkElement frame =
+        FindSelfOrDescendantByClassName(content, L"Taskbar.TaskbarFrame", 6);
     if (!frame) {
-        Wh_Log(L"[ui] TaskbarFrame not found");
+        Wh_Log(L"[ui] TaskbarFrame not found. Visual tree:");
+        LogVisualTree(content, 4);
         return false;
     }
     auto rootGrid = FindChildByName(frame, L"RootGrid").try_as<Controls::Grid>();

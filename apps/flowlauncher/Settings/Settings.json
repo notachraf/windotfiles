@@ -146,8 +146,8 @@
   "AlwaysStartEn": false,
   "QuerySearchPrecision": "Regular",
   "AutoUpdates": true,
-  "WindowLeft": 670,
-  "WindowTop": 284,
+  "WindowLeft": 990,
+  "WindowTop": 373.5,
   "PreviousScreenWidth": 0,
   "PreviousScreenHeight": 0,
   "PreviousDpiX": 0,
@@ -156,7 +156,7 @@
   "CustomWindowTop": 0,
   "KeepMaxResults": false,
   "MaxResultsToShow": 5,
-  "ActivateTimes": 2615,
+  "ActivateTimes": 2649,
   "CustomPluginHotkeys": [],
   "CustomShortcuts": [
     {

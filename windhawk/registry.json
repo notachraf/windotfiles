@@ -199,7 +199,7 @@
               "values": {
                 "LibraryFileName": {
                   "kind": "String",
-                  "data": "cef-titlebar-enabler-universal_2.0_197487.dll"
+                  "data": "cef-titlebar-enabler-universal_2.1_490156.dll"
                 },
                 "Disabled": {
                   "kind": "DWord",
@@ -219,7 +219,7 @@
                 },
                 "Version": {
                   "kind": "String",
-                  "data": "2.0"
+                  "data": "2.1"
                 },
                 "SettingsChangeTime": {
                   "kind": "DWord",
@@ -570,7 +570,7 @@
               "values": {
                 "LibraryFileName": {
                   "kind": "String",
-                  "data": "faster-virtual-desktop-switching_1.5.0_786488.dll"
+                  "data": "faster-virtual-desktop-switching_1.6.0_150843.dll"
                 },
                 "Disabled": {
                   "kind": "DWord",
@@ -590,11 +590,11 @@
                 },
                 "Version": {
                   "kind": "String",
-                  "data": "1.5.0"
+                  "data": "1.6.0"
                 },
                 "SettingsChangeTime": {
                   "kind": "DWord",
-                  "data": 1795740745
+                  "data": 1797978107
                 }
               },
               "keys": {
@@ -623,6 +623,10 @@
                     "disableHiddenWindowFilter": {
                       "kind": "DWord",
                       "data": 0
+                    },
+                    "fasterSwipeStart": {
+                      "kind": "DWord",
+                      "data": 1
                     }
                   },
                   "keys": {}
@@ -1061,7 +1065,7 @@
               "values": {
                 "LibraryFileName": {
                   "kind": "String",
-                  "data": "local@virtual-desktop-taskbar-pills_0.4.0_244912.dll"
+                  "data": "local@virtual-desktop-taskbar-pills_0.4.0_248927.dll"
                 },
                 "Disabled": {
                   "kind": "DWord",
@@ -1089,7 +1093,11 @@
                 },
                 "SettingsChangeTime": {
                   "kind": "DWord",
-                  "data": 1794754980
+                  "data": 1797977961
+                },
+                "DebugLoggingEnabled": {
+                  "kind": "DWord",
+                  "data": 0
                 }
               },
               "keys": {
@@ -1186,6 +1194,10 @@
                     "mouse.wheelWrap": {
                       "kind": "DWord",
                       "data": 0
+                    },
+                    "mouse.rightClickTaskView": {
+                      "kind": "DWord",
+                      "data": 1
                     },
                     "hotkeys.enabled": {
                       "kind": "DWord",
@@ -1359,9 +1371,9 @@
                       "kind": "DWord",
                       "data": 12
                     },
-                    "mouse.rightClickTaskView": {
+                    "switching.animate": {
                       "kind": "DWord",
-                      "data": 1
+                      "data": 0
                     }
                   },
                   "keys": {}
@@ -1797,7 +1809,7 @@
               "values": {
                 "LibraryFileName": {
                   "kind": "String",
-                  "data": "separate-system-tray-icons_1.2.0_682235.dll"
+                  "data": "separate-system-tray-icons_1.4.0_771742.dll"
                 },
                 "Disabled": {
                   "kind": "DWord",
@@ -1817,11 +1829,11 @@
                 },
                 "Version": {
                   "kind": "String",
-                  "data": "1.2.0"
+                  "data": "1.4.0"
                 },
                 "SettingsChangeTime": {
                   "kind": "DWord",
-                  "data": 1795776561
+                  "data": 1797978119
                 }
               },
               "keys": {
@@ -1851,6 +1863,10 @@
                       "kind": "DWord",
                       "data": 0
                     },
+                    "sound.showLegacyMenuItems": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
                     "sound.middleClickAction": {
                       "kind": "String",
                       "data": "toggle_mute"
@@ -1867,9 +1883,13 @@
                       "kind": "DWord",
                       "data": 0
                     },
+                    "bluetooth.showLegacyMenuItems": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
                     "bluetooth.middleClickAction": {
                       "kind": "String",
-                      "data": "custom"
+                      "data": "toggle_bluetooth"
                     },
                     "bluetooth.middleClickCustomAction": {
                       "kind": "String",
@@ -1885,7 +1905,7 @@
                     },
                     "network.middleClickAction": {
                       "kind": "String",
-                      "data": "custom"
+                      "data": "toggle_wifi"
                     },
                     "network.middleClickCustomAction": {
                       "kind": "String",
@@ -1939,6 +1959,14 @@
                       "kind": "String",
                       "data": ""
                     },
+                    "project.glyph": {
+                      "kind": "String",
+                      "data": "EBC6"
+                    },
+                    "cast.glyph": {
+                      "kind": "String",
+                      "data": "E703"
+                    },
                     "visibility.showSoundButton": {
                       "kind": "DWord",
                       "data": 1
@@ -1959,13 +1987,21 @@
                       "kind": "DWord",
                       "data": 1
                     },
+                    "visibility.showProjectButton": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
+                    "visibility.showCastButton": {
+                      "kind": "DWord",
+                      "data": 0
+                    },
                     "buttonOrder[0]": {
                       "kind": "String",
-                      "data": "sound"
+                      "data": "bluetooth"
                     },
                     "buttonOrder[1]": {
                       "kind": "String",
-                      "data": "bluetooth"
+                      "data": "sound"
                     },
                     "buttonOrder[2]": {
                       "kind": "String",
@@ -1978,6 +2014,14 @@
                     "buttonOrder[4]": {
                       "kind": "String",
                       "data": "battery"
+                    },
+                    "buttonOrder[5]": {
+                      "kind": "String",
+                      "data": "project"
+                    },
+                    "buttonOrder[6]": {
+                      "kind": "String",
+                      "data": "cast"
                     },
                     "iconPadding.horizontal": {
                       "kind": "DWord",
@@ -1994,6 +2038,18 @@
                     "increaseChevronSize": {
                       "kind": "DWord",
                       "data": 0
+                    },
+                    "appearance.iconSize": {
+                      "kind": "String",
+                      "data": "default"
+                    },
+                    "bluetooth.hotkey": {
+                      "kind": "String",
+                      "data": ""
+                    },
+                    "network.hotkey": {
+                      "kind": "String",
+                      "data": ""
                     }
                   },
                   "keys": {}
@@ -2075,7 +2131,7 @@
               "values": {
                 "LibraryFileName": {
                   "kind": "String",
-                  "data": "smart-process-priority-ram-optimizer_1.1.1_428404.dll"
+                  "data": "smart-process-priority-ram-optimizer_1.1.3_138392.dll"
                 },
                 "Disabled": {
                   "kind": "DWord",
@@ -2095,7 +2151,7 @@
                 },
                 "Version": {
                   "kind": "String",
-                  "data": "1.1.1"
+                  "data": "1.1.3"
                 },
                 "SettingsChangeTime": {
                   "kind": "DWord",
