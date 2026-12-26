@@ -1563,7 +1563,7 @@
               "values": {
                 "LibraryFileName": {
                   "kind": "String",
-                  "data": "local@winklok_1.3.0_639692.dll"
+                  "data": "local@winklok_1.3.0_678997.dll"
                 },
                 "Disabled": {
                   "kind": "DWord",
@@ -3548,6 +3548,18 @@
                     "bellDnd": {
                       "kind": "DWord",
                       "data": 1
+                    },
+                    "codeOffer": {
+                      "kind": "DWord",
+                      "data": 1
+                    },
+                    "codePos": {
+                      "kind": "DWord",
+                      "data": 2
+                    },
+                    "codeKey": {
+                      "kind": "DWord",
+                      "data": 3
                     },
                     "showWeeks": {
                       "kind": "DWord",

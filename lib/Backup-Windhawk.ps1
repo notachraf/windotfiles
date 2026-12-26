@@ -105,7 +105,8 @@ $tree = Export-RegTree $regPath
 # next to their runtime data (notes, todos, state), not in the Settings key. Keep only these values.
 # winklok: what its Settings::Save() writes plus tabOrder, without panelX (pixels, depends on the screen).
 $storedSettings = @{
-    'local@winklok' = 'showPreviews', 'stacked', 'showBell', 'bellSide', 'bellSize', 'bellDnd', 'showWeeks',
+    'local@winklok' = 'showPreviews', 'stacked', 'showBell', 'bellSide', 'bellSize', 'bellDnd',
+                      'codeOffer', 'codePos', 'codeKey', 'showWeeks',
                       'showSeconds', 'hour24', 'acrylic', 'timerSound', 'alarmSound', 'alarmSnooze', 'notifMode',
                       'tabMask', 'tabOrder'
 }

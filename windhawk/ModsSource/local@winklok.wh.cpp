@@ -9,7 +9,7 @@
 // @license         GPL-3.0-or-later
 // @include         explorer.exe
 // @architecture    x86-64
-// @compilerOptions -lcomctl32 -lole32 -loleaut32 -lruntimeobject -luser32 -lgdi32 -ld2d1 -ldwrite -ldwmapi -lwinmm -lshell32 -ladvapi32 -lwinhttp -lcomdlg32
+// @compilerOptions -lcomctl32 -lole32 -loleaut32 -lruntimeobject -luser32 -lgdi32 -ld2d1 -ldwrite -ldwmapi -lwinmm -lshell32 -ladvapi32 -lwinhttp -lcomdlg32 -lshlwapi
 // ==/WindhawkMod==
 
 // ==WindhawkModReadme==
@@ -35,7 +35,7 @@ live stopwatch and timer previews right next to the taskbar clock.
 | **Everything in one panel** | Calendar, Stopwatch, Timer, Alarm, Notes and Settings, one click away from the clock. |
 | **Live taskbar previews** | A running stopwatch or timer is shown beside the clock with pause/play and reset buttons. |
 | **Smooth scrolling** | Mouse wheel, precision touchpad (tracked from raw two-finger movement with kinetic momentum), touch and pen share smooth scrolling. |
-| **Private by design** | No telemetry and no accounts. In Local mode WinKlok makes no background network requests. Network access happens only when you import an iCalendar (https) link, or connect a Google account and use Google Calendar Sync with your own credentials. Calendar data stays on your PC, in the mod's own storage folder (removed together with the mod; export to .ics to keep a copy). |
+| **Private by design** | No telemetry and no accounts. In Local mode WinKlok makes no background network requests. Network access happens only when you import an iCalendar (https) link, or connect a Google account and use Google Calendar Sync with your own credentials, or click an iPhone notification whose app is not installed on the PC (Apple's App Store is asked for the app's website; only the app's id is sent). Calendar data stays on your PC, in the mod's own storage folder (removed together with the mod; export to .ics to keep a copy). |
 
 ---
 
@@ -83,6 +83,7 @@ live stopwatch and timer previews right next to the taskbar clock.
 * The icon can be left or right of the date and time, and can be always on, off, or shown only while there are notifications. It shows the number of waiting notifications, and while Do not disturb is on it is struck through. Like the Windows bell, it also appears whenever Do not disturb is on, even when it is set to off or to *only with notifications* (Settings > Notification settings > *Show with Do not disturb*, on by default). A **Do not disturb** button (a bell with a strike through it) next to the settings gear switches Windows' own Do not disturb on and off, in the same *Priority only* mode as Windows: apps on your Windows priority list can still notify you, every other app is silenced. Your priority list is never changed, and the button follows what Windows is really applying (including automatic rules and focus sessions). **Important:** this button changes the real Windows *Do not disturb* setting, not a WinKlok-only state. WinKlok does not undo it: if Do not disturb is on when you disable, update or uninstall the mod, it stays on until you switch it off in Windows (*Settings > System > Notifications*) or with this button. This is intentional, so updating the mod never silently turns off a Do not disturb that you asked for. Notifications slide out when dismissed and the panel scrolls with the same momentum as the main panel.
 * In Settings > Notification settings choose **Separate panel** (the bell opens it on its own) or **Above WinKlok**: then the clock opens the WinKlok panel with the notifications stacked above it, sliding in from the right like the native flyout. A chevron in the tab bar folds the WinKlok panel into a slim strip so the notifications extend, and back (remembered).
 * Notifications are read locally from the Windows notification database (read-only copy, nothing leaves your PC). If Windows ever blocks that, the panel says so and offers the native one.
+* **Login codes**: when a notification carries a one-time code, a small card offers it for 45 seconds, at the bottom centre of the screen or wherever you choose (top or bottom; left, centre or right); one click, or **Ctrl+Alt+C** while the card is showing, copies it and takes the notification off WinKlok's list. The card shows the icon of the app the code came from. The notification's card has a **Copy** button too. The card follows the rules of Windows' own banners: it stays away while a fullscreen app or game is in front, while Do not disturb is on (unless the app is on your Windows priority list) and for apps whose banners are switched off; the code is then in the notification panel. Codes are found on your PC, never saved by WinKlok, and kept out of the Windows clipboard history. The position and the shortcut (Off, Ctrl+C, Ctrl+Alt+C or Ctrl+Shift+Space; with Ctrl+C, the first press while the card is showing copies the code instead of your selection) are in Settings > Notification settings, where the whole feature can be switched off too.
 
 ### Notes
 * Any number of notes, saved automatically, with a rich preview of Markdown and LaTeX maths.
@@ -155,6 +156,7 @@ WinKlok is free and open source software released under the **GNU General Public
 #include <windows.h>
 #include <windowsx.h>
 #include <shellapi.h>
+#include <shlwapi.h>
 #include <shobjidl.h>
 #include <winsvc.h>
 #include <winhttp.h>
@@ -280,6 +282,9 @@ namespace td
         std::atomic<int> bellSide{0};                    // 0 = left of the date and time, 1 = right of it
         std::atomic<int> bellSize{0};                    // bell and badge size: 0 = small (original), 1 = medium, 2 = large, 3 = extra large
         std::atomic<int> bellDnd{1};                     // 1 = the icon is also shown (struck through) while Do not disturb is on, like the Windows bell
+        std::atomic<int> codeOffer{1};                   // 1 = a login code found in a notification is offered for copying
+        std::atomic<int> codePos{4};                     // where its pop-up appears: 0-2 = top left / centre / right, 3-5 = bottom left / centre / right
+        std::atomic<int> codeKey{1};                     // shortcut that copies the code while the pop-up is open: 0 = off, 1 = Ctrl+Alt+C, 2 = Ctrl+Shift+Space, 3 = Ctrl+C
         std::atomic<int> panelX{0};                     // screen pixels from the right edge (0 = default corner)
         std::atomic<int> showWeeks{1};                   // calendar week-number column
         std::atomic<int> showSeconds{0};                 // clock with seconds at the top of the Calendar page
@@ -310,6 +315,9 @@ namespace td
             bellSide = Wh_GetIntValue(L"bellSide", 0) != 0 ? 1 : 0;
             bellSize = std::min(3, std::max(0, Wh_GetIntValue(L"bellSize", 0)));
             bellDnd = Wh_GetIntValue(L"bellDnd", 1) != 0 ? 1 : 0;
+            codeOffer = Wh_GetIntValue(L"codeOffer", 1) != 0 ? 1 : 0;
+            codePos = std::min(5, std::max(0, Wh_GetIntValue(L"codePos", 4)));
+            codeKey = std::min(3, std::max(0, Wh_GetIntValue(L"codeKey", 1)));
             panelX = std::min(20000, std::max(0, Wh_GetIntValue(L"panelX", 0)));
             showWeeks = Wh_GetIntValue(L"showWeeks", 1) != 0 ? 1 : 0;
             showSeconds = Wh_GetIntValue(L"showSeconds", 0) != 0 ? 1 : 0;
@@ -331,6 +339,9 @@ namespace td
             Wh_SetIntValue(L"bellSide", bellSide);
             Wh_SetIntValue(L"bellSize", bellSize);
             Wh_SetIntValue(L"bellDnd", bellDnd);
+            Wh_SetIntValue(L"codeOffer", codeOffer);
+            Wh_SetIntValue(L"codePos", codePos);
+            Wh_SetIntValue(L"codeKey", codeKey);
             Wh_SetIntValue(L"panelX", panelX);
             Wh_SetIntValue(L"showWeeks", showWeeks);
             Wh_SetIntValue(L"showSeconds", showSeconds);
@@ -3136,7 +3147,8 @@ namespace ui
         TIMER_TODO_ANIM,
         TIMER_CAL_HOVER,
         TIMER_CAL_REARM,
-        TIMER_SYNC_SPIN
+        TIMER_SYNC_SPIN,
+        TIMER_CODE // a login code offer has run its time / its "Copied" note is over
     };
 
     // ---- colors ---------------------------------------------------------------------
@@ -4371,6 +4383,19 @@ namespace ui
                 RoundFill(r, 6.f, Fade(pal.cardHover, hov));
             Text(glyph, r, glyphSize, 400, pal.text, 1, 1, true);
             AddHit(r, id, param);
+        }
+        // The accent button that copies a login code (pop-up and notification panel): an icon and a label, centred together.
+        void CopyBtn(D2D1_RECT_F r, const std::wstring &label, bool done, float hov)
+        {
+            const std::wstring text = done ? std::wstring(L"Copied") : label;
+            RoundFill(r, 6.f, Mix(pal.accent, pal.accentHover, done ? 0.f : hov));
+            const float x = r.left + (RW(r) - 20.f - MeasureText(text, 12.f, 600)) / 2;
+            Text(done ? L"\uE73E" : L"\uE8C8", RF(x, r.top, 14, RH(r)), 14.f, 400, pal.onAccent, 1, 1, true);
+            Text(text, RF(x + 20, r.top, r.right - x - 20, RH(r)), 12.f, 600, pal.onAccent, 0, 1);
+        }
+        static float CopyBtnWidth(const std::wstring &label) // wide enough for "Copied" too, so it never changes size
+        {
+            return 40.f + std::ceil(std::max(MeasureText(label, 12.f, 600), MeasureText(L"Copied", 12.f, 600)));
         }
         void Toggle(float x, float y, int id, bool on, int param = 0)
         {
@@ -11326,7 +11351,7 @@ namespace cal
             WinHttpCloseHandle(*it);
     }
 
-    static HttpResp Http(const std::wstring &method, const std::wstring &url, const std::string &body = std::string(), const std::wstring &headers = std::wstring(), size_t maxBody = 64u << 20)
+    static HttpResp Http(const std::wstring &method, const std::wstring &url, const std::string &body = std::string(), const std::wstring &headers = std::wstring(), size_t maxBody = 64u << 20, int timeoutMs = 0)
     {
         HttpResp r;
         if (g_stop.load())
@@ -11359,7 +11384,10 @@ namespace cal
             r.err = "network unavailable";
             return r;
         }
-        WinHttpSetTimeouts(ses, 10000, 10000, 20000, 40000);
+        if (timeoutMs > 0) // somebody is waiting for the answer
+            WinHttpSetTimeouts(ses, timeoutMs, timeoutMs, timeoutMs, timeoutMs);
+        else
+            WinHttpSetTimeouts(ses, 10000, 10000, 20000, 40000);
         DWORD dec = 3; // WINHTTP_DECOMPRESSION_FLAG_ALL
         WinHttpSetOption(ses, 118 /*WINHTTP_OPTION_DECOMPRESSION*/, &dec, sizeof(dec));
         HINTERNET con = Reg(WinHttpConnect(ses, std::wstring(host, uc.dwHostNameLength).c_str(), uc.nPort, 0));
@@ -13657,7 +13685,12 @@ namespace ui
         ID_ST_RESTORE,
         ID_ALERT_ADD,
         ID_NOTE_SEARCH,
-        ID_NOTE_EXPORT
+        ID_NOTE_EXPORT,
+        ID_ST_CODES,
+        ID_ST_CODEPOS,
+        ID_ST_CODEKEY,
+        ID_NF_COPYCODE,
+        ID_ALERT_COPY
     };
     enum EditSlot
     {
@@ -13686,6 +13719,8 @@ namespace ui
         E_NSEARCH,
         E_COUNT
     };
+
+    static const wchar_t *const kCodeKeys[4] = {L"", L"Ctrl+Alt+C", L"Ctrl+Shift+Space", L"Ctrl+C"}; // by td::g_set.codeKey
 
     // Layout grid (DIPs): 16 outer margin, 8 gap between cards, 14 inner card padding.
     static const float kPanelW = 372.f;
@@ -14610,7 +14645,8 @@ namespace ui
             return !md.empty();
         }
 
-        static bool SetClipboardText(HWND owner, const std::wstring &text)
+        // secret: the text is kept out of the clipboard history (Win+V), the cloud clipboard and clipboard managers.
+        static bool SetClipboardText(HWND owner, const std::wstring &text, bool secret = false)
         {
             bool opened = false;
             for (int i = 0; i < 5 && !opened; ++i)
@@ -14635,6 +14671,14 @@ namespace ui
                 if (!ok)
                     GlobalFree(g); // on success the clipboard owns the block
             }
+            if (ok && secret)
+                for (const wchar_t *name : {L"ExcludeClipboardContentFromMonitorProcessing", L"CanIncludeInClipboardHistory", L"CanUploadToCloudClipboard"})
+                {
+                    const UINT fmt = RegisterClipboardFormatW(name);
+                    HGLOBAL z = fmt ? GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, sizeof(DWORD)) : nullptr; // a DWORD 0: "no"
+                    if (z && !SetClipboardData(fmt, z))
+                        GlobalFree(z);
+                }
             CloseClipboard();
             return ok;
         }
@@ -15258,6 +15302,11 @@ namespace ui
     static void ToggleNotifications();                                // the taskbar bell
     static void NotifPoll();                                          // keeps the bell's notification count current while the panels are closed
     static void NotifRefreshDnd();                                    // re-reads Do not disturb for the taskbar bell
+    static void NotifCodesChanged();                                  // the login code setting was switched
+    // The pop-up with a login code. noteKey: wpn::KeyOf of the notification, iconId: NotifWindow::IconFor id of its app ("" = none).
+    static void OfferCode(const std::wstring &code, const std::wstring &from, const std::wstring &noteKey = L"", const std::wstring &iconId = L"", const std::wstring &aumid = L"", bool preview = false);
+    static void PreviewCodePosition();                                // shows where that pop-up appears
+    static void CodeKeyChanged();                                     // the shortcut for that pop-up was changed
     static void NotifFollowStack(int panelX, int panelY, int panelW); // the card above follows a resizing panel
     static void StepStackedFlyouts(FlyoutWindow &panel);              // one slide step for the panel and a stacked card together
 
@@ -19716,7 +19765,7 @@ namespace ui
                 y += 64;
             };
             nav(L"General settings", L"Tabs, time format, horizontal position and look", ID_ST_GENSET);
-            nav(L"Notification settings", L"Notification icon and panel", ID_ST_NOTSET);
+            nav(L"Notification settings", L"Panel, icon and login codes", ID_ST_NOTSET);
             nav(L"Calendar settings", L"Events, calendars, import and Google sync", ID_ST_CALSET);
             Btn(RF(16, y, 340, 38), ID_ST_SYNC, 0, syncBusy ? L"Syncing time\u2026" : L"Sync time now", 0, 13.5f);
             y += 38 + 30; // a little air between the function and the About card
@@ -19724,6 +19773,7 @@ namespace ui
             PaintAbout(y);
         }
 
+        static constexpr float kCodeOptionsH = 156.f; // the options of the login code card
         void PaintNotifSettings()
         {
             auto &S = td::g_set;
@@ -19733,25 +19783,46 @@ namespace ui
             Chip(RF(30, y + 36, 150, 26), ID_ST_NOTIFMODE, 0, L"Separate panel", S.notifMode.load() == 0);
             Chip(RF(192, y + 36, 150, 26), ID_ST_NOTIFMODE, 1, L"Above WinKlok", S.notifMode.load() == 1);
             y += 78;
-            SettingRow(y, 88, L"Notification icon", L"Off, always shown, or only with notifications");
+            auto option = [&](float dy, const wchar_t *t) // the name of one option inside a card
+            { Text(t, RF(30, y + dy, 310, 18), 12.f, 600, pal.text, 0, 1); };
+
+            // Everything about the bell in one card ...
+            SettingRow(y, 256, L"Notification icon", L"Off, always shown, or only with notifications");
             Chip(RF(30, y + 52, 98, 26), ID_ST_BELL, 0, L"Off", S.showBell.load() == 0);
             Chip(RF(137, y + 52, 98, 26), ID_ST_BELL, 1, L"On", S.showBell.load() == 1);
             Chip(RF(244, y + 52, 98, 26), ID_ST_BELL, 2, L"When notified", S.showBell.load() == 2);
-            y += 96;
-            SettingRow(y, 56, L"Show with Do not disturb", L"Crossed-out bell while it is on, like Windows");
-            UiWindow::Toggle(302, y + 18, ID_ST_BELLDND, S.bellDnd.load() != 0);
-            y += 64;
-            SettingRow(y, 70, L"Icon position", L"");
-            Chip(RF(30, y + 36, 150, 26), ID_ST_BELLSIDE, 0, L"Left of the clock", S.bellSide.load() == 0);
-            Chip(RF(192, y + 36, 150, 26), ID_ST_BELLSIDE, 1, L"Right of the clock", S.bellSide.load() == 1);
-            y += 78;
-            SettingRow(y, 70, L"Icon size", L"");
+            option(88, L"Position");
+            Chip(RF(30, y + 110, 150, 26), ID_ST_BELLSIDE, 0, L"Left of the clock", S.bellSide.load() == 0);
+            Chip(RF(192, y + 110, 150, 26), ID_ST_BELLSIDE, 1, L"Right of the clock", S.bellSide.load() == 1);
+            option(146, L"Size");
             {
                 static const wchar_t *kSizes[4] = {L"Small", L"Medium", L"Large", L"Extra large"};
                 for (int i = 0; i < 4; ++i)
-                    Chip(RF(30 + 80.f * i, y + 36, 72, 26), ID_ST_BELLSIZE, i, kSizes[i], S.bellSize.load() == i);
+                    Chip(RF(30 + 80.f * i, y + 168, 72, 26), ID_ST_BELLSIZE, i, kSizes[i], S.bellSize.load() == i);
             }
-            y += 78;
+            option(208, L"Show with Do not disturb");
+            Text(L"Crossed-out bell while it is on, like Windows", RF(30, y + 226, 262, 18), 11.f, 400, pal.sub, 0, 1);
+            UiWindow::Toggle(302, y + 216, ID_ST_BELLDND, S.bellDnd.load() != 0);
+            y += 264;
+
+            // ... and everything about login codes in another; its options are only there while it is on.
+            const bool codes = S.codeOffer.load() != 0;
+            SettingRow(y, codes ? 56.f + kCodeOptionsH : 56.f, L"Login codes", L"A pop-up to copy the code in a notification");
+            UiWindow::Toggle(302, y + 18, ID_ST_CODES, codes);
+            if (codes)
+            {
+                option(60, L"Pop-up position");
+                static const wchar_t *kPos[6] = {L"Top left", L"Top centre", L"Top right", L"Bottom left", L"Bottom centre", L"Bottom right"};
+                for (int i = 0; i < 6; ++i)
+                    Chip(RF(30 + 107.f * (i % 3), y + 82 + 32.f * (i / 3), 98, 26), ID_ST_CODEPOS, i, kPos[i], S.codePos.load() == i);
+                option(150, L"Shortcut to copy while it is open");
+                Chip(RF(30, y + 172, 46, 26), ID_ST_CODEKEY, 0, L"Off", S.codeKey.load() == 0);
+                Chip(RF(84, y + 172, 58, 26), ID_ST_CODEKEY, 3, kCodeKeys[3], S.codeKey.load() == 3);
+                Chip(RF(150, y + 172, 80, 26), ID_ST_CODEKEY, 1, kCodeKeys[1], S.codeKey.load() == 1);
+                Chip(RF(238, y + 172, 104, 26), ID_ST_CODEKEY, 2, kCodeKeys[2], S.codeKey.load() == 2);
+                y += kCodeOptionsH;
+            }
+            y += 64;
             calSetBottom = y + 12.f;
         }
 
@@ -20433,6 +20504,23 @@ namespace ui
                 NotifRefreshDnd(); // the current state at once, the bell may have to appear right now
                 tb::PostRefreshAll();
                 break;
+            case ID_ST_CODES:
+                td::g_set.codeOffer = !td::g_set.codeOffer.load();
+                td::g_set.Save();
+                calSetBottom += td::g_set.codeOffer.load() ? kCodeOptionsH : -kCodeOptionsH; // the card grows or shrinks ...
+                ResizePanelToContent();                                                      // ... and the page never stays scrolled past its end
+                NotifCodesChanged();
+                break;
+            case ID_ST_CODEPOS:
+                td::g_set.codePos = std::min(5, std::max(0, param));
+                td::g_set.Save();
+                PreviewCodePosition();
+                break;
+            case ID_ST_CODEKEY:
+                td::g_set.codeKey = std::min(3, std::max(0, param));
+                td::g_set.Save();
+                CodeKeyChanged();
+                break;
             case ID_ST_WEEKS:
                 td::g_set.showWeeks = !td::g_set.showWeeks.load();
                 td::g_set.Save();
@@ -20851,6 +20939,178 @@ namespace ui
     }
 
     // ---------------------------------------------------------------------------------------------
+    //  LOGIN CODES
+    //  Finds the one-time code in a notification ("Your login code is 482913"). Plain word and number rules, run on this PC;
+    //  a code is only kept in memory. The rules started from those of Smooth (crates/core/src/codes.rs, GPL-3.0).
+    // ---------------------------------------------------------------------------------------------
+    namespace otp
+    {
+        // A text is only searched when it has one of these (lower case; also inside a word: "Best\u00E4tigungscode").
+        static const wchar_t *const kHints[] = {
+            L"code", L"otp", L"one-time", L"one time", L"verification", L"verify", L"login", L"log in", L"sign in", L"sign-in", L"2fa",
+            L"usage unique", L"v\u00E9rif", L"authentif", L"connexion",                                  // French
+            L"kod", L"has\u0142o jednorazowe", L"weryfik", L"logowani", L"autoryz", L"uwierzyteln", // Polish
+            L"c\u00F3digo", L"codigo", L"codice", L"best\u00E4tigung", L"bestatigung"};                 // Spanish / Portuguese, Italian, German
+        // ... and these do not count as one.
+        static const wchar_t *const kNotHints[] = {
+            L"promo code", L"discount code", L"coupon code", L"voucher code", L"code promo", L"kod rabatowy", L"code review", L"source code",
+            L"error code", L"tracking code", L"qr code", L"qr-code", L"barcode", L"zip code", L"zipcode", L"postal code", L"postcode",
+            L"code postal", L"kod pocztowy", L"claude code", L"vs code", L"visual studio code", L"unicode", L"decode", L"encode"};
+
+        static bool Digit(wchar_t c) { return c >= L'0' && c <= L'9'; }
+        static bool Upper(wchar_t c) { return c >= L'A' && c <= L'Z'; }
+        static bool Alnum(wchar_t c) { return Digit(c) || Upper(c) || (c >= L'a' && c <= L'z'); }
+        static bool Space(wchar_t c) { return c == L' ' || c == L'\u00A0' || c == L'\u202F'; }
+
+        // 4-8 digits that are not a year, or 6-8 capitals and digits with at least one digit.
+        static bool Plausible(const std::wstring &t)
+        {
+            const size_t n = t.size(), digits = (size_t)std::count_if(t.begin(), t.end(), Digit);
+            if (digits == n)
+                return n >= 4 && n <= 8 && !(n == 4 && (t.compare(0, 2, L"19") == 0 || t.compare(0, 2, L"20") == 0));
+            return n >= 6 && n <= 8 && digits >= 1 && std::all_of(t.begin(), t.end(), [](wchar_t c)
+                                                                 { return Digit(c) || Upper(c); });
+        }
+        // An amount: "1500 EUR", "20%".
+        static bool MoneyAfter(const std::wstring &low, size_t e)
+        {
+            if (e < low.size() && Space(low[e]))
+                ++e;
+            if (e < low.size() && wcschr(L"$\u20AC\u00A3%", low[e]))
+                return true;
+            for (const wchar_t *w : {L"eur", L"usd", L"gbp", L"mad", L"dh", L"pln", L"z\u0142"})
+            {
+                const size_t n = wcslen(w);
+                if (low.compare(e, n, w) == 0 && (e + n >= low.size() || !Alnum(low[e + n])))
+                    return true;
+            }
+            return false;
+        }
+
+        struct Tok
+        {
+            size_t at, end;
+            bool digits, bad;
+        };
+        static std::wstring FindIn(std::wstring text)
+        {
+            if (text.size() > 2000)
+                text.resize(2000);
+            if (text.empty())
+                return L"";
+            std::wstring low = text;
+            CharLowerBuffW(&low[0], (DWORD)low.size()); // (keeps the length: positions are the same in both)
+            std::wstring words = low;
+            for (const wchar_t *w : kNotHints)
+                for (size_t p = 0, n = wcslen(w); (p = words.find(w, p)) != std::wstring::npos; p += n)
+                    words.replace(p, n, n, L' ');
+            std::vector<size_t> hints;
+            for (const wchar_t *w : kHints)
+                for (size_t p = 0; (p = words.find(w, p)) != std::wstring::npos; ++p)
+                    hints.push_back(p);
+            if (hints.empty())
+                return L"";
+
+            std::vector<Tok> toks;
+            const size_t N = text.size();
+            for (size_t i = 0; i < N;)
+            { // word by word: nothing inside a link or a mail address is a code
+                if (iswspace(text[i]))
+                {
+                    ++i;
+                    continue;
+                }
+                size_t we = i;
+                while (we < N && !iswspace(text[we]))
+                    ++we;
+                const std::wstring word = low.substr(i, we - i);
+                const bool link = word.find(L"://") != std::wstring::npos || word.find(L"www.") != std::wstring::npos || word.find(L'@') != std::wstring::npos;
+                while (i < we)
+                {
+                    if (!Alnum(text[i]))
+                    {
+                        ++i;
+                        continue;
+                    }
+                    const size_t s = i;
+                    bool digits = true;
+                    for (; i < we && Alnum(text[i]); ++i)
+                        digits = digits && Digit(text[i]);
+                    const wchar_t b = s ? text[s - 1] : L' ', a = i < N ? text[i] : L' ';
+                    const bool afterNumber = s >= 2 && Digit(text[s - 2]), beforeNumber = i + 1 < N && Digit(text[i + 1]);
+                    const bool bad = link || wcschr(L"$\u20AC\u00A3#/+*\u2022=&_", b) || (wcschr(L".,:", b) && afterNumber) || // price, order number, time, IP
+                                     wcschr(L"/=_", a) || (wcschr(L".,:", a) && beforeNumber) || (digits && MoneyAfter(low, i));
+                    toks.push_back({s, i, digits, bad});
+                }
+            }
+
+            std::vector<std::pair<size_t, std::wstring>> cands;
+            for (size_t i = 0; i < toks.size();)
+            { // numbers written in groups: "482 913" is one code, longer rows are phone numbers and dates
+                size_t j = i + 1;
+                while (j < toks.size() && toks[j - 1].digits && toks[j].digits && toks[j].at == toks[j - 1].end + 1 &&
+                       (Space(text[toks[j].at - 1]) || text[toks[j].at - 1] == L'-'))
+                    ++j;
+                const size_t n = j - i;
+                auto len = [&](size_t k)
+                { return toks[k].end - toks[k].at; };
+                if (n == 2 && len(i) == 3 && len(i + 1) == 3)
+                {
+                    if (!toks[i].bad && !toks[i + 1].bad)
+                        cands.push_back({toks[i].at, text.substr(toks[i].at, 3) + text.substr(toks[i + 1].at, 3)});
+                }
+                else if (n >= 2)
+                {
+                    const bool plus = toks[i].at > 0 && text[toks[i].at - 1] == L'+';
+                    const bool dashed = n == 2 && text[toks[i].end] == L'-';
+                    for (size_t k = i; k < j; ++k)
+                        toks[k].bad = toks[k].bad || plus || dashed || (n > 2 && len(k) <= 4);
+                }
+                i = j;
+            }
+            for (const Tok &t : toks)
+            {
+                const std::wstring v = text.substr(t.at, t.end - t.at);
+                if (!t.bad && Plausible(v))
+                    cands.push_back({t.at, v});
+            }
+
+            // Six characters are the usual length; among equals the one nearest to a hint wins.
+            std::wstring best;
+            size_t bestDist = 0;
+            for (const auto &c : cands)
+            {
+                size_t dist = (size_t)-1;
+                for (size_t h : hints)
+                    dist = std::min(dist, h > c.first ? h - c.first : c.first - h);
+                const bool six = c.second.size() == 6, bestSix = best.size() == 6;
+                if (best.empty() || (six != bestSix ? six : dist < bestDist))
+                {
+                    best = c.second;
+                    bestDist = dist;
+                }
+            }
+            return best;
+        }
+        // The code in a notification, "" when there is none. The title only helps when the body alone has no code, and never when
+        // it is just a number (the sender of a text message).
+        static std::wstring Find(const std::wstring &title, const std::wstring &body)
+        {
+            const std::wstring code = FindIn(body);
+            if (!code.empty() || std::none_of(title.begin(), title.end(), [](wchar_t c)
+                                              { return iswalpha(c) != 0 || c > 0x2FF; }))
+                return code;
+            return FindIn(title + L"\n" + body);
+        }
+        // As it is shown, "482 913": easier to read and to type.
+        static std::wstring Shown(const std::wstring &code)
+        {
+            const bool split = code.size() == 6 && std::all_of(code.begin(), code.end(), Digit);
+            return split ? code.substr(0, 3) + L" " + code.substr(3) : code;
+        }
+    } // namespace otp
+
+    // ---------------------------------------------------------------------------------------------
     //  NOTIFICATION PANEL
     //  WinKlok's own notification flyout. The notifications come from the Windows notification database of the current
     //  user (wpndatabase.db). It is only ever read, from a private temporary copy that is deleted again straight away,
@@ -20867,6 +21127,7 @@ namespace ui
             std::wstring aumid, title, body;
             long long phoneUid = -1; // Phone Link (iPhone): the ANCS notification UID from the toast's launch link
             std::wstring phoneApp, phoneAppName; // Phone Link: the phone app's id and name when the toast names them
+            std::wstring code;                   // the login code in the text, "" when there is none
         };
 
         // Phone Link registers the toasts of a connected phone under "Microsoft.YourPhone_8wekyb3d8bbwe!YourPhoneNotifications_<device>".
@@ -21340,6 +21601,7 @@ namespace ui
                             it.body.resize(8192);
                         if (it.title.empty() && it.body.empty())
                             continue;
+                        it.code = otp::Find(it.title, it.body);
                         out.push_back(std::move(it));
                     }
                     ok = stepResult == 101 /*SQLITE_DONE*/;
@@ -21514,6 +21776,10 @@ namespace ui
             const bool drivePath = id.size() >= 3 && iswalpha(id[0]) && id[1] == L':' && (id[2] == L'\\' || id[2] == L'/');
             if (drivePath || id.compare(0, 2, L"\\\\") == 0 || _wcsnicmp(id.c_str(), L"shell:", 6) == 0 || id.find(L"://") != std::wstring::npos)
                 return id;
+            // Phone Link's notification ids (one per phone, for app notifications, text messages, calls ...) have no shell entry
+            // of their own: use the app's.
+            if (_wcsnicmp(id.c_str(), L"Microsoft.YourPhone_", 20) == 0)
+                return L"shell:AppsFolder\\Microsoft.YourPhone_8wekyb3d8bbwe!App";
             return L"shell:AppsFolder\\" + id;
         }
         // Opens the app a notification belongs to (the same thing the Start menu does). False: the launch failed.
@@ -21521,7 +21787,7 @@ namespace ui
         {
             if (id.empty())
                 return true; // nothing to open
-            const std::wstring target = ParsingName(IsPhoneLinkId(id) ? std::wstring(L"Microsoft.YourPhone_8wekyb3d8bbwe!App") : id);
+            const std::wstring target = ParsingName(id);
             return (INT_PTR)ShellExecuteW(nullptr, L"open", target.c_str(), nullptr, nullptr, SW_SHOWNORMAL) > 32;
         }
     } // namespace wpn
@@ -21640,16 +21906,20 @@ namespace ui
                     return it->bundle;
             return L"";
         }
-        // The app's name as the iPhone reports it, else a readable last part of the bundle id ("com.yahoo.finance" -> "Finance").
+        // The app's name as the iPhone reports it, "" when it has not come yet.
+        static std::wstring KnownName(const std::wstring &bundle)
+        {
+            std::lock_guard<std::mutex> lk(g_mx);
+            LoadLocked();
+            auto it = g_names.find(bundle);
+            return it != g_names.end() ? it->second : std::wstring();
+        }
+        // The same, else a readable last part of the bundle id ("com.example.weather" -> "Weather").
         static std::wstring NameOf(const std::wstring &bundle)
         {
-            {
-                std::lock_guard<std::mutex> lk(g_mx);
-                LoadLocked();
-                auto it = g_names.find(bundle);
-                if (it != g_names.end() && !it->second.empty())
-                    return it->second;
-            }
+            const std::wstring known = KnownName(bundle);
+            if (!known.empty())
+                return known;
             const size_t dot = bundle.find_last_of(L'.');
             std::wstring s = dot == std::wstring::npos ? bundle : bundle.substr(dot + 1);
             if (!s.empty())
@@ -22032,17 +22302,260 @@ namespace ui
         }
     } // namespace ancs
 
+    // ---------------------------------------------------------------------------------------------
+    //  OPENING iPHONE NOTIFICATIONS ON THE PC
+    //  Neither Phone Link nor ANCS passes on the link a notification opens on the iPhone, only its app, title and text. So a
+    //  click opens the same app on the PC. No app is known by name here, it works the same way for all of them:
+    //    1. the PC app with the same name, when one is installed (web apps installed from a browser count as well);
+    //    2. else the website the developer gives on the app's App Store page;
+    //    3. else Phone Link (also for Apple's own apps: its Messages and Phone are what Phone Link shows).
+    //  For 2 the app's bundle id is sent to Apple's public App Store lookup, only when a notification is clicked and once per
+    //  app until Explorer restarts. The notification's title and text never leave the PC.
+    // ---------------------------------------------------------------------------------------------
+    namespace phoneapp
+    {
+        // A name reduced to its letters and digits, in lower case (iPhone names may hold invisible direction marks).
+        static std::wstring NameKey(const std::wstring &s)
+        {
+            std::wstring k;
+            for (wchar_t c : s)
+                if (IsCharAlphaNumericW(c))
+                    k += (wchar_t)towlower(c);
+            return k;
+        }
+        // The name without what only PC apps add to it: "Name (new)", "Name Desktop".
+        static std::wstring PlainName(const std::wstring &s)
+        {
+            std::wstring n = s.substr(0, s.find(L" ("));
+            static const wchar_t kDesktop[] = L" Desktop";
+            const size_t len = ARRAYSIZE(kDesktop) - 1;
+            if (n.size() > len && _wcsicmp(n.c_str() + n.size() - len, kDesktop) == 0)
+                n.resize(n.size() - len);
+            return n;
+        }
+        // The installed app with this name, as a shell:AppsFolder link ("" when there is none). An exact match wins.
+        static std::wstring FindInstalled(const std::wstring &name)
+        {
+            const std::wstring want = NameKey(name);
+            if (want.empty())
+                return L"";
+            std::wstring exact, close;
+            IShellItem *folder = nullptr;
+            if (FAILED(SHCreateItemFromParsingName(L"shell:AppsFolder", nullptr, __uuidof(IShellItem), (void **)&folder)) || !folder)
+                return L"";
+            static const GUID kEnumItems = {0x94F60519, 0x2850, 0x4924, {0xAA, 0x5A, 0xD1, 0x5E, 0x84, 0x86, 0x80, 0x39}}; // BHID_EnumItems
+            IEnumShellItems *list = nullptr;
+            if (SUCCEEDED(folder->BindToHandler(nullptr, kEnumItems, __uuidof(IEnumShellItems), (void **)&list)) && list)
+            {
+                IShellItem *si = nullptr;
+                while (exact.empty() && list->Next(1, &si, nullptr) == S_OK && si)
+                {
+                    LPWSTR shown = nullptr, id = nullptr;
+                    if (SUCCEEDED(si->GetDisplayName(SIGDN_NORMALDISPLAY, &shown)) && shown)
+                    {
+                        const bool same = NameKey(shown) == want;
+                        if ((same || (close.empty() && NameKey(PlainName(shown)) == want)) &&
+                            SUCCEEDED(si->GetDisplayName(SIGDN_PARENTRELATIVEPARSING, &id)) && id && *id)
+                            (same ? exact : close) = std::wstring(L"shell:AppsFolder\\") + id;
+                    }
+                    CoTaskMemFree(shown);
+                    CoTaskMemFree(id);
+                    si->Release();
+                    si = nullptr;
+                }
+                list->Release();
+            }
+            folder->Release();
+            return exact.empty() ? close : exact;
+        }
+
+        // The App Store's link for an app, made fit to open: web addresses only, and the site's front page when the link is
+        // about getting the app ("https://example.com/mobile/download").
+        static std::wstring CleanSite(const std::wstring &url)
+        {
+            const size_t host = _wcsnicmp(url.c_str(), L"https://", 8) == 0 ? 8 : _wcsnicmp(url.c_str(), L"http://", 7) == 0 ? 7 : 0;
+            if (!host || url.size() <= host || url.size() > 1000)
+                return L"";
+            for (wchar_t c : url)
+                if (c <= L' ' || c >= 0x7F || c == L'"')
+                    return L"";
+            const size_t path = url.find_first_of(L"/?#", host);
+            if (path == host)
+                return L"";
+            if (path == std::wstring::npos)
+                return url;
+            std::wstring word;
+            for (size_t i = path; i <= url.size(); ++i)
+            {
+                if (i < url.size() && iswalnum(url[i]))
+                {
+                    word += (wchar_t)towlower(url[i]);
+                    continue;
+                }
+                for (const wchar_t *w : {L"app", L"apps", L"mobile", L"download", L"downloads", L"ios", L"iphone", L"ipad", L"about", L"support", L"help", L"contact", L"privacy"})
+                    if (word == w)
+                        return url.substr(0, path) + L"/";
+                word.clear();
+            }
+            return url;
+        }
+        struct StoreApp
+        {
+            std::wstring name, site; // empty: not in the App Store, or no website given
+        };
+        // Reads the lookup's answer. False: it is not one (offline, an error page).
+        static bool ParseStore(const std::string &json, StoreApp &out)
+        {
+            cal::Json j;
+            if (!cal::ParseJson(json, j))
+                return false;
+            const cal::Json *list = j.Get("results");
+            if (!list || list->t != cal::Json::Arr)
+                return false;
+            for (const cal::Json &e : list->a)
+            {
+                out.name = cal::FromUtf8(e.Str_("trackName")); // "Name: what it does" or "Name - what it does"
+                for (const wchar_t *sep : {L":", L" - ", L" \x2013 ", L" | "})
+                    out.name = out.name.substr(0, out.name.find(sep));
+                out.site = CleanSite(cal::FromUtf8(e.Str_("sellerUrl")));
+                break;
+            }
+            return true;
+        }
+
+        // One click at a time, on its own thread (the taskbar's process must not wait for the network). UI thread only,
+        // except for g_store, which only the running lookup uses.
+        struct Click
+        {
+            std::wstring bundle, name, aumid;
+        };
+        static HANDLE g_lookup = nullptr;
+        static std::atomic<bool> g_lookupCancel{false};
+        static std::map<std::wstring, StoreApp> g_store; // bundle id -> what the App Store said
+        static StoreApp AskStore(const std::wstring &bundle)
+        {
+            const auto known = g_store.find(bundle);
+            if (known != g_store.end())
+                return known->second;
+            StoreApp app;
+            const std::wstring url = L"https://itunes.apple.com/lookup?bundleId=" + bundle; // (letters, digits and . - _ only)
+            wchar_t geo[16] = {};
+            GetUserDefaultGeoName(geo, ARRAYSIZE(geo));
+            bool answered = false;
+            for (const std::wstring &u : {url, url + L"&country=" + geo}) // apps that are not sold in the US are in the user's own store
+            {
+                if (g_lookupCancel.load())
+                    break;
+                const cal::HttpResp r = cal::Http(L"GET", u, std::string(), L"Accept: application/json\r\n", 1u << 20, 4000);
+                if (r.status == 0)
+                    return app; // offline: asked again next time
+                if (r.status == 200 && ParseStore(r.body, app))
+                    answered = true;
+                if (!app.name.empty())
+                    break;
+            }
+            if (answered)
+                g_store[bundle] = app;
+            return app;
+        }
+        // What to open for a click ("" for Phone Link).
+        static std::wstring Resolve(const Click &c)
+        {
+            if (_wcsnicmp(c.bundle.c_str(), L"com.apple.", 10) == 0)
+                return L"";
+            std::wstring target = FindInstalled(c.name);
+            if (!target.empty() || c.bundle.empty())
+                return target;
+            const StoreApp app = AskStore(c.bundle);
+            target = FindInstalled(app.name); // the App Store may use the longer name the PC app has
+            return !target.empty() ? target : app.site;
+        }
+        static DWORD WINAPI LookupThread(LPVOID p)
+        {
+            const std::unique_ptr<Click> c((Click *)p);
+            const HRESULT co = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+            const std::wstring target = Resolve(*c);
+            if (!g_lookupCancel.load() &&
+                (target.empty() || (INT_PTR)ShellExecuteW(nullptr, L"open", target.c_str(), nullptr, nullptr, SW_SHOWNORMAL) <= 32))
+                wpn::LaunchApp(c->aumid);
+            if (SUCCEEDED(co))
+                CoUninitialize();
+            return 0;
+        }
+        static bool StartLookup(const Click &c)
+        {
+            if (g_lookup)
+            {
+                if (WaitForSingleObject(g_lookup, 0) != WAIT_OBJECT_0)
+                    return false; // still busy with the previous click
+                CloseHandle(g_lookup);
+                g_lookup = nullptr;
+            }
+            g_lookupCancel = false;
+            auto *p = new Click(c);
+            g_lookup = CreateThread(nullptr, 0, LookupThread, p, 0, nullptr);
+            if (!g_lookup)
+                delete p;
+            return g_lookup != nullptr;
+        }
+        static void Shutdown()
+        {
+            if (!g_lookup)
+                return;
+            g_lookupCancel = true;
+            if (WaitForSingleObject(g_lookup, 0) != WAIT_OBJECT_0)
+                cal::AbortAllHttp(); // (the mod is unloading: the calendar's requests end now as well)
+            WaitForSingleObject(g_lookup, INFINITE);
+            CloseHandle(g_lookup);
+            g_lookup = nullptr;
+        }
+        // The bundle id of the phone app a notification came from ("" when it is not known, or not from a phone):
+        // named in the toast itself, else learned over Bluetooth.
+        static std::wstring BundleOf(const wpn::Item &it)
+        {
+            if (!wpn::IsPhoneLinkId(it.aumid))
+                return L"";
+            return ancs::SafeBundle(it.phoneApp) ? it.phoneApp : ancs::Lookup(it.phoneUid, it.title, it.body);
+        }
+        // Opens the app a notification belongs to. False: nothing could be started.
+        static bool Open(const wpn::Item &it)
+        {
+            if (wpn::IsPhoneLinkId(it.aumid))
+            {
+                Click c{BundleOf(it), it.phoneAppName, it.aumid};
+                if (c.name.empty())
+                    c.name = ancs::KnownName(c.bundle);
+                if ((!c.bundle.empty() || !c.name.empty()) && StartLookup(c))
+                    return true;
+            }
+            return wpn::LaunchApp(it.aumid);
+        }
+    } // namespace phoneapp
+
     // Windows' own Do not disturb, through the (undocumented) QuietHours service that the notification centre itself talks to.
     // If Windows changes or removes that interface the calls simply fail and the button does nothing.
     namespace dnd
     {
+        struct IQuietHoursProfile : public IUnknown
+        {
+            // IQuietHoursProfile (undocumented), up to the only slot that is called.
+            virtual HRESULT STDMETHODCALLTYPE get_DisplayName(LPWSTR *name) = 0;
+            virtual HRESULT STDMETHODCALLTYPE get_ProfileId(LPWSTR *profileId) = 0;
+            virtual HRESULT STDMETHODCALLTYPE GetSetting(int setting, int *value) = 0;
+            virtual HRESULT STDMETHODCALLTYPE PutSetting(int setting, int value) = 0;
+            virtual HRESULT STDMETHODCALLTYPE get_IsCustomizable(BOOL *customizable) = 0;
+            virtual HRESULT STDMETHODCALLTYPE GetAllowedContacts(UINT32 *count, LPWSTR **contacts) = 0;
+            virtual HRESULT STDMETHODCALLTYPE AddAllowedContact(LPWSTR contact) = 0;
+            virtual HRESULT STDMETHODCALLTYPE RemoveAllowedContact(LPWSTR contact) = 0;
+            virtual HRESULT STDMETHODCALLTYPE GetAllowedApps(UINT32 *count, LPWSTR **appIds) = 0; // the priority list
+        };
         struct IQuietHoursSettings : public IUnknown
         {
             // IQuietHoursSettings (undocumented). The slots up to get_ActiveProfile must all be declared so its vtable slot is right;
             // only the ones named below are ever called.
             virtual HRESULT STDMETHODCALLTYPE get_UserSelectedProfile(LPWSTR *profileId) = 0;
             virtual HRESULT STDMETHODCALLTYPE put_UserSelectedProfile(LPWSTR profileId) = 0;
-            virtual HRESULT STDMETHODCALLTYPE GetProfile(LPWSTR profileId, void **profile) = 0;
+            virtual HRESULT STDMETHODCALLTYPE GetProfile(LPWSTR profileId, IQuietHoursProfile **profile) = 0;
             virtual HRESULT STDMETHODCALLTYPE GetAllProfileData(UINT32 *count, void *data) = 0;
             virtual HRESULT STDMETHODCALLTYPE GetDisplayNameForProfile(LPWSTR profileId, LPWSTR *name) = 0;
             virtual HRESULT STDMETHODCALLTYPE get_QuietMomentsManager(void **manager) = 0;
@@ -22092,8 +22605,60 @@ namespace ui
             q->Release();
             return ok;
         }
+        // Whether the profile Windows is applying lets this app's banners through: all of them while Do not disturb is off, those
+        // of the priority list in "Priority only", none in "Alarms only".
+        static bool LetsThrough(const std::wstring &aumid)
+        {
+            IQuietHoursSettings *q = Open();
+            if (!q)
+                return true; // (the state is unknown: as if it were off)
+            LPWSTR id = nullptr;
+            if (FAILED(q->get_ActiveProfile(&id)) || !id)
+            {
+                id = nullptr;
+                if (FAILED(q->get_UserSelectedProfile(&id)))
+                    id = nullptr;
+            }
+            bool pass = !id || wcscmp(id, kOff) == 0;
+            IQuietHoursProfile *profile = nullptr;
+            if (id && wcscmp(id, kOn) == 0 && SUCCEEDED(q->GetProfile(id, &profile)) && profile)
+            {
+                UINT32 n = 0;
+                LPWSTR *apps = nullptr;
+                if (SUCCEEDED(profile->GetAllowedApps(&n, &apps)) && apps)
+                {
+                    for (UINT32 i = 0; i < n; ++i)
+                        if (apps[i])
+                        { // (Phone Link is listed as the app, its notifications come under ids of their own)
+                            pass = pass || _wcsicmp(apps[i], aumid.c_str()) == 0 ||
+                                   (_wcsnicmp(aumid.c_str(), L"Microsoft.YourPhone_", 20) == 0 && _wcsicmp(apps[i], L"Microsoft.YourPhone_8wekyb3d8bbwe!App") == 0);
+                            CoTaskMemFree(apps[i]);
+                        }
+                    CoTaskMemFree(apps);
+                }
+                profile->Release();
+            }
+            if (id)
+                CoTaskMemFree(id);
+            q->Release();
+            return pass;
+        }
     } // namespace dnd
 
+    // Whether Windows would show a banner of this app right now. The login code pop-up keeps to the same rules: not over a
+    // fullscreen app, game or presentation, not on a locked PC, not against Do not disturb, not for an app whose banners are off.
+    static bool BannerAllowed(const std::wstring &aumid)
+    {
+        QUERY_USER_NOTIFICATION_STATE state = QUNS_ACCEPTS_NOTIFICATIONS;
+        if (SUCCEEDED(SHQueryUserNotificationState(&state)) && state != QUNS_ACCEPTS_NOTIFICATIONS && state != QUNS_APP) // QUNS_APP: a Store app in front
+            return false;
+        DWORD show = 1;
+        if (RegDword(HKEY_CURRENT_USER, (L"Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\" + aumid).c_str(), L"ShowBanner", show) && !show)
+            return false;
+        return dnd::LetsThrough(aumid);
+    }
+
+    static void CodeIconsChanged(); // defined below AlertWindow
     class NotifWindow : public FlyoutWindow
     {
     public:
@@ -22121,6 +22686,7 @@ namespace ui
             int group, item;
             float y, h;
             int bodyLines;
+            bool code = false; // a card with a "Copy" button for its login code
         };
         std::vector<Row> rows;
         float contentH = 0.f;
@@ -22182,6 +22748,28 @@ namespace ui
             leaveT0 = MonoMs();
             Kick();
         }
+        // The login code of this notification has been copied: it is done with. By key, as the list may have been read again since.
+        void RemoveCopied(const std::wstring &key)
+        {
+            for (int i = 0; !key.empty() && i < (int)items.size(); ++i)
+            {
+                if (wpn::KeyOf(items[i]) != key)
+                    continue;
+                if (wpn::IsHidden(items[i]) || Leaving(i))
+                    return; // dismissed in the meantime
+                if (hwnd && IsWindowVisible(hwnd))
+                {
+                    leavingCopied = key;
+                    StartLeave({i});
+                }
+                else
+                { // (the rows are built when the panel opens)
+                    wpn::Hide(items[i]);
+                    UpdateBadge();
+                }
+                return;
+            }
+        }
 
         Smooth sm; // scroll position in px
         ULONGLONG lastStep = 0;
@@ -22231,6 +22819,8 @@ namespace ui
         {
             KillTimer(hwnd, TIMER_NOTIF_REFRESH);
             StopFrames(hwnd, TIMER_SCROLL_ANIM);
+            if (!leaving.empty())
+                FinishLeave(); // closed during a slide-out, which only a paint would have ended: the bell count drops now
             if (!IsWindowVisible(g_panelWnd.load()))
                 RemoveWheelHook();
             if (g_touchpadCapableWindow == hwnd)
@@ -22309,8 +22899,7 @@ namespace ui
                 LoadPhoneIcon(ancs::IconPath(id.substr(6)), ic);
                 return ic;
             }
-            // Phone Link's per-phone notification id has no shell entry of its own: use Phone Link's (name and icon).
-            const std::wstring parse = wpn::ParsingName(wpn::IsPhoneLinkId(id) ? std::wstring(L"Microsoft.YourPhone_8wekyb3d8bbwe!App") : id);
+            const std::wstring parse = wpn::ParsingName(id);
             IShellItem *si = nullptr;
             if (FAILED(SHCreateItemFromParsingName(parse.c_str(), nullptr, __uuidof(IShellItem), (void **)&si)) || !si)
                 return ic;
@@ -22370,15 +22959,23 @@ namespace ui
         }
         ID2D1Bitmap *BitmapOf(Icon &ic)
         {
-            if (ic.bmp || ic.px.empty() || !rt)
-                return ic.bmp;
+            if (!ic.bmp)
+                ic.bmp = MakeBitmap(rt, ic);
+            return ic.bmp;
+        }
+        // A new bitmap for the given render target (the caller releases it), or null.
+        static ID2D1Bitmap *MakeBitmap(ID2D1RenderTarget *target, const Icon &ic)
+        {
+            if (ic.px.empty() || !target)
+                return nullptr;
+            ID2D1Bitmap *b = nullptr;
             D2D1_BITMAP_PROPERTIES bp{};
             bp.pixelFormat.format = DXGI_FORMAT_B8G8R8A8_UNORM;
             bp.pixelFormat.alphaMode = D2D1_ALPHA_MODE_PREMULTIPLIED;
             bp.dpiX = bp.dpiY = 96.f;
-            if (FAILED(rt->CreateBitmap(D2D1_SIZE_U{(UINT32)ic.w, (UINT32)ic.h}, ic.px.data(), (UINT32)ic.w * 4, &bp, &ic.bmp)))
-                ic.bmp = nullptr;
-            return ic.bmp;
+            if (FAILED(target->CreateBitmap(D2D1_SIZE_U{(UINT32)ic.w, (UINT32)ic.h}, ic.px.data(), (UINT32)ic.w * 4, &bp, &b)))
+                b = nullptr;
+            return b;
         }
 
         // ---- data ---------------------------------------------------------------------------------------------------
@@ -22438,11 +23035,70 @@ namespace ui
                 Invalidate();
             }
             UpdateBadge();
+            if (r.ok)
+                OfferNewCodes();
             if (rereadPending)
             {
                 rereadPending = false;
                 Reload(false);
             }
+        }
+
+        // ---- login codes --------------------------------------------------------------------------------------------
+        static constexpr long long kCodeFreshMs = 120000; // an older notification is not offered any more
+        static constexpr float kCodeRowH = 42.f; // the code and its "Copy" button, under the text
+        struct Offered
+        {
+            std::wstring key, code;
+            long long arrival;
+        };
+        std::vector<Offered> offered; // in memory only
+        const long long startedAt = td::WallMs(); // what was there before is not offered
+        std::wstring copiedKey;       // the card whose button says "Copied" for a moment, then it leaves the list
+        std::wstring leavingCopied;   // the card that slides out after that: it still says "Copied"
+        // Shows the pop-up for a code that has just arrived (the newest, if there are several). With this panel open the
+        // button on the card is enough. When Windows holds the banner back, the pop-up does not come either, then or later: the code
+        // waits in this panel like the notification itself.
+        void OfferNewCodes()
+        {
+            if (!td::g_set.codeOffer.load())
+                return;
+            const long long now = td::WallMs();
+            offered.erase(std::remove_if(offered.begin(), offered.end(), [&](const Offered &o)
+                                         { return now - o.arrival > 2 * kCodeFreshMs; }),
+                          offered.end());
+            const wpn::Item *pick = nullptr;
+            for (const wpn::Item &it : items) // newest first
+            {
+                if (it.code.empty() || it.arrival < startedAt || now - it.arrival > kCodeFreshMs)
+                    continue;
+                const std::wstring key = wpn::KeyOf(it);
+                if (std::any_of(offered.begin(), offered.end(), [&](const Offered &o)
+                                { return o.key == key || o.code == it.code; })) // (the same code can come from two apps)
+                    continue;
+                offered.push_back({key, it.code, it.arrival});
+                if (!pick && !IsWindowVisible(hwnd) && BannerAllowed(it.aumid))
+                    pick = &it;
+            }
+            if (!pick)
+                return;
+            std::wstring phoneApp;
+            const std::wstring key = GroupKey(*pick, phoneApp);
+            OfferCode(pick->code, SourceName(*pick, key, phoneApp), wpn::KeyOf(*pick), key, pick->aumid);
+        }
+
+        // iPhone notifications from Phone Link are grouped by the phone app that sent them, when it is known.
+        static std::wstring GroupKey(const wpn::Item &it, std::wstring &phoneApp)
+        {
+            phoneApp = wpn::IsPhoneLinkId(it.aumid) ? phoneapp::BundleOf(it) : std::wstring();
+            return phoneApp.empty() ? it.aumid : L"phone:" + phoneApp;
+        }
+        std::wstring SourceName(const wpn::Item &it, const std::wstring &key, const std::wstring &phoneApp)
+        {
+            const Icon &ic = IconFor(key);
+            if (!phoneApp.empty())
+                return !it.phoneAppName.empty() ? it.phoneAppName : ancs::NameOf(phoneApp);
+            return ic.name.empty() ? wpn::FallbackName(key) : ic.name;
         }
 
         static bool Expanded(const std::vector<std::wstring> &ids, const std::wstring &id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); }
@@ -22461,6 +23117,38 @@ namespace ui
             return (int)std::max<UINT32>(1, m.lineCount);
         }
 
+        // Up to `lines` lines of a notification's text; a longer one ends with an ellipsis.
+        static constexpr float kBodyLineH = 17.f;
+        void BodyText(const std::wstring &s, float x, float y, float width, int lines, const Col &c)
+        {
+            IDWriteTextFormat *f = GetFormat(12.f, 400, 0, 0, false, true);
+            IDWriteTextLayout *tl = nullptr;
+            if (!f || FAILED(g_dw->CreateTextLayout(s.c_str(), (UINT32)s.size(), f, width, kBodyLineH * (float)lines + 0.5f, &tl)) || !tl)
+                return;
+            tl->SetLineSpacing(DWRITE_LINE_SPACING_METHOD_UNIFORM, kBodyLineH, 13.f);
+            IDWriteInlineObject *dots = nullptr;
+            if (SUCCEEDED(g_dw->CreateEllipsisTrimmingSign(f, &dots)) && dots)
+            {
+                const DWRITE_TRIMMING trim{DWRITE_TRIMMING_GRANULARITY_WORD, 0, 0};
+                tl->SetTrimming(&trim, dots);
+                dots->Release();
+            }
+            Color(c);
+            rt->DrawTextLayout(D2D1_POINT_2F{x, y}, tl, br, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+            tl->Release();
+        }
+
+        // Everything in the list starts at kTextL and ends at kTextR; the crosses share one column at the right end.
+        static constexpr float kTextL = 30.f, kTextR = 342.f;
+        static D2D1_RECT_F CrossRect(float cy) { return RF(kTextR - 19.f, cy - 13.f, 26, 26); }
+        void Cross(const D2D1_RECT_F &r, int id, int param, float opacity)
+        {
+            const float hov = HoverAmount(id, param);
+            if (hov > 0.001f)
+                RoundFill(r, 6.f, Fade(pal.cardHover, hov));
+            Text(L"\uE711", r, 10.f, 400, Fade(Mix(pal.sub, pal.text, hov), opacity), 1, 1, true);
+        }
+
         float ViewH() const { return panelH - kHeaderH - 1.f; }
         float MaxScroll() const { return std::max(0.f, contentH - ViewH()); }
 
@@ -22474,16 +23162,8 @@ namespace ui
             {
                 if (wpn::IsHidden(items[i]) || (items[i].expiry > 0 && items[i].expiry < nowWall))
                     continue;
-                // iPhone notifications from Phone Link are grouped by the phone app that sent them, when it is known.
-                std::wstring key = items[i].aumid, phoneApp;
-                if (wpn::IsPhoneLinkId(key))
-                {
-                    phoneApp = items[i].phoneApp; // named in the toast itself, else learned over Bluetooth
-                    if (!ancs::SafeBundle(phoneApp))
-                        phoneApp = ancs::Lookup(items[i].phoneUid, items[i].title, items[i].body);
-                    if (!phoneApp.empty())
-                        key = L"phone:" + phoneApp;
-                }
+                std::wstring phoneApp;
+                const std::wstring key = GroupKey(items[i], phoneApp);
                 Group *g = nullptr;
                 for (auto &x : groups)
                     if (x.aumid == key)
@@ -22496,8 +23176,7 @@ namespace ui
                     groups.push_back(Group());
                     g = &groups.back();
                     g->aumid = key;
-                    const Icon &ic = IconFor(g->aumid);
-                    g->name = !phoneApp.empty() ? (!items[i].phoneAppName.empty() ? items[i].phoneAppName : ancs::NameOf(phoneApp)) : ic.name.empty() ? wpn::FallbackName(g->aumid) : ic.name;
+                    g->name = SourceName(items[i], key, phoneApp);
                     g->expanded = Expanded(expandedIds, g->aumid);
                 }
                 g->idx.push_back((int)i);
@@ -22512,9 +23191,10 @@ namespace ui
                 for (size_t k = 0; k < shown; ++k)
                 {
                     const wpn::Item &it = items[g.idx[k]];
-                    const int lines = std::min(3, WrapLines(it.body, 12.f, 340.f - 28.f));
-                    const float h = 14.f + 20.f + (lines ? 2.f + 16.f * (float)lines : 0.f) + 12.f;
-                    rows.push_back({1, (int)gi, g.idx[k], y, h, lines});
+                    const int lines = std::min(3, WrapLines(it.body, 12.f, kTextR - kTextL));
+                    const bool code = !it.code.empty() && td::g_set.codeOffer.load();
+                    const float h = 12.f + 20.f + (lines ? 2.f + kBodyLineH * (float)lines : 0.f) + 12.f + (code ? kCodeRowH : 0.f);
+                    rows.push_back({1, (int)gi, g.idx[k], y, h, lines, code});
                     y += h + 6.f;
                 }
                 if (g.idx.size() > 3)
@@ -22772,7 +23452,8 @@ namespace ui
             Icon &ic = IconFor(id);
             if (ID2D1Bitmap *b = BitmapOf(ic))
             {
-                const D2D1_RECT_F dst = RF(x, y, size, size);
+                const float s = Scale(); // on whole pixels: sharp edges at 125 % and 150 %
+                const D2D1_RECT_F dst = RF(std::round(x * s) / s, std::round(y * s) / s, std::round(size * s) / s, std::round(size * s) / s);
                 rt->DrawBitmap(b, &dst, Clamp01(drawOpacity) * Clamp01(masterOpacity), D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
                 return;
             }
@@ -22843,6 +23524,7 @@ namespace ui
             const float leaveT = leaving.empty() ? 0.f : Clamp01((float)(MonoMs() - leaveT0) / kLeaveMs);
             const float slideP = Clamp01(leaveT / 0.55f), foldP = EaseInOutCubic(Clamp01((leaveT - 0.45f) / 0.55f));
             const float baseOpacity = drawOpacity;
+            const bool touch = GetSystemMetrics(SM_MAXIMUMTOUCHES) > 0;
             float folded = 0.f; // height already given back by the rows that are leaving above
             for (const Row &r : rows)
             {
@@ -22877,13 +23559,10 @@ namespace ui
                 }
                 if (r.kind == 0)
                 {
-                    DrawIcon(g.aumid, g.name, 20.f, y + 7.f, 20.f);
-                    Text(FitText(g.name, 12.5f, 600, 230.f), RF(48, y, 240, r.h), 12.5f, 600, pal.text, 0, 1);
-                    D2D1_RECT_F b = RF(kPanelW - 16 - 30, y + 2, 30, 30);
-                    const float hov = HoverAmount(ID_NF_GROUP_CLEAR, r.group);
-                    if (hov > 0.001f)
-                        RoundFill(b, 6.f, Fade(pal.cardHover, hov));
-                    Text(L"\uE711", b, 11.f, 400, pal.sub, 1, 1, true);
+                    DrawIcon(g.aumid, g.name, kTextL, y + 7.f, 20.f);
+                    Text(FitText(g.name, 12.5f, 600, 250.f), RF(kTextL + 28, y, 260, r.h), 12.5f, 600, pal.text, 0, 1);
+                    D2D1_RECT_F b = CrossRect(y + r.h / 2);
+                    Cross(b, ID_NF_GROUP_CLEAR, r.group, 1.f);
                     if (!lv && Visible(b))
                         AddHit(b, ID_NF_GROUP_CLEAR, r.group);
                 }
@@ -22891,21 +23570,35 @@ namespace ui
                 {
                     const wpn::Item &it = items[r.item];
                     D2D1_RECT_F card = RF(16, y, 340, r.h);
-                    const float hov = HoverAmount(ID_NF_OPEN, r.item);
+                    // (a sum: moving between the card and its buttons keeps it lit)
+                    const float hov = std::min(1.f, HoverAmount(ID_NF_OPEN, r.item) + HoverAmount(ID_NF_COPYCODE, r.item) + HoverAmount(ID_NF_DISMISS, r.item));
                     RoundFill(card, 8.f, Mix(pal.card, pal.cardHover, hov));
                     RoundStroke(card, 8.f, pal.border, 1.f);
                     D2D1_RECT_F hit = card;
                     if (!lv && Visible(hit))
                         AddHit(hit, ID_NF_OPEN, r.item);
-                    Text(FitText(it.title.empty() ? g.name : it.title, 13.5f, 600, 226.f), RF(30, y + 12, 236, 20), 13.5f, 600, pal.text, 0, 1);
-                    Text(RelTime(it.arrival), RF(card.right - 40 - 62, y + 12, 62, 20), 11.f, 400, pal.sub, 2, 1);
+                    // The time gives way to the cross under the mouse; with a touch screen both are always there.
+                    const float timeR = touch ? kTextR - 26.f : kTextR;
+                    const std::wstring when = RelTime(it.arrival);
+                    const float titleW = timeR - kTextL - 12.f - std::max(26.f, MeasureText(when, 11.f, 400));
+                    Text(FitText(it.title.empty() ? g.name : it.title, 13.5f, 600, titleW), RF(kTextL, y + 12, titleW + 4, 20), 13.5f, 600, pal.text, 0, 1);
+                    Text(when, RF(timeR - 80, y + 12, 80, 20), 11.f, 400, Fade(pal.sub, touch ? 1.f : 1.f - hov), 2, 1);
                     if (r.bodyLines)
-                        Text(it.body, RF(30, y + 34, 312, 16.f * (float)r.bodyLines), 12.f, 400, pal.sub, 0, 0, false, true);
-                    D2D1_RECT_F x = RF(card.right - 36, y + 8, 26, 26);
-                    const float xh = HoverAmount(ID_NF_DISMISS, r.item);
-                    if (xh > 0.001f)
-                        RoundFill(x, 6.f, Fade(pal.cardHover, xh));
-                    Text(L"\uE711", x, 10.5f, 400, pal.sub, 1, 1, true);
+                        BodyText(it.body, kTextL, y + 34, kTextR - kTextL, r.bodyLines, pal.sub);
+                    if (r.code)
+                    {
+                        const std::wstring noteKey = wpn::KeyOf(it);
+                        const bool done = copiedKey == noteKey || (lv && leavingCopied == noteKey);
+                        const float bw = CopyBtnWidth(L"Copy");
+                        D2D1_RECT_F b = RF(kTextR - bw, y + r.h - 12.f - 32.f, bw, 32);
+                        Text(otp::Shown(it.code), RF(kTextL, b.top, b.left - kTextL - 8, 32), 20.f, 600, pal.text, 0, 1);
+                        CopyBtn(b, L"Copy", done, HoverAmount(ID_NF_COPYCODE, r.item));
+                        if (!lv && Visible(b))
+                            AddHit(b, ID_NF_COPYCODE, r.item);
+                    }
+                    D2D1_RECT_F x = CrossRect(y + 22);
+                    if (touch || hov > 0.001f)
+                        Cross(x, ID_NF_DISMISS, r.item, touch ? 1.f : hov);
                     if (!lv && Visible(x))
                         AddHit(x, ID_NF_DISMISS, r.item);
                 }
@@ -22981,10 +23674,20 @@ namespace ui
                 if (param >= 0 && param < (int)items.size())
                     StartLeave({param});
                 return;
+            case ID_NF_COPYCODE:
+                if (param >= 0 && param < (int)items.size() && htmlmd::SetClipboardText(hwnd, items[param].code, true))
+                {
+                    const std::wstring before = std::exchange(copiedKey, wpn::KeyOf(items[param]));
+                    if (before != copiedKey)
+                        RemoveCopied(before); // another card still said "Copied": it leaves now, the timer is for this one
+                    SetTimer(hwnd, TIMER_CODE, 1800, nullptr);
+                    Invalidate();
+                }
+                return;
             case ID_NF_OPEN:
                 if (param >= 0 && param < (int)items.size())
                 {
-                    if (wpn::LaunchApp(items[param].aumid))
+                    if (phoneapp::Open(items[param]))
                     {
                         wpn::Hide(items[param]); // like Windows: opening a notification takes it off the list
                         BuildRows();
@@ -23020,6 +23723,7 @@ namespace ui
                 return 0;
             case ancs::WM_ANCS_UPDATE: // an iPhone app was learned: regroup (the toast itself may arrive a moment later)
                 ForgetMissingPhoneIcons();
+                CodeIconsChanged();
                 if (IsWindowVisible(hwnd))
                 {
                     BuildRows();
@@ -23033,6 +23737,13 @@ namespace ui
                         Invalidate();
                     else
                         StopFrames(hwnd, TIMER_SCROLL_ANIM);
+                    return 0;
+                }
+                if (wp == TIMER_CODE)
+                {
+                    KillTimer(hwnd, TIMER_CODE);
+                    RemoveCopied(std::exchange(copiedKey, std::wstring()));
+                    Invalidate();
                     return 0;
                 }
                 if (wp == TIMER_NOTIF_REFRESH)
@@ -23097,20 +23808,36 @@ namespace ui
 
     static NotifWindow *g_notif = nullptr;
 
-    // Every few seconds while the bell is shown ("On" and "When notified" both draw the count badge): compares the database's
-    // file signature (cheap) and reads again on a change.
+    // The login code setting was switched: the cards get or lose their "Copy" button.
+    static void NotifCodesChanged()
+    {
+        if (g_notif && g_notif->hwnd && IsWindowVisible(g_notif->hwnd))
+        {
+            g_notif->BuildRows();
+            g_notif->Invalidate();
+        }
+    }
     static void NotifRefreshDnd()
     {
         if (g_notif && g_notif->hwnd)
             g_notif->RefreshDnd();
     }
 
+    // Every few seconds while the bell is shown ("On" and "When notified" both draw the count badge), every second while login
+    // codes are offered: compares the database's file signature (cheap) and reads again on a change.
     static void NotifPoll()
     {
-        static ULONGLONG last = 0;
+        static ULONGLONG last = 0, lastCodes = 0;
         const ULONGLONG now = MonoMs();
         const bool bell = td::g_set.showBell.load() != 0, dndBell = td::g_set.bellDnd.load() != 0;
-        if (!g_notif || !g_notif->hwnd || (!bell && !dndBell) || now - last < 3000)
+        if (!g_notif || !g_notif->hwnd)
+            return;
+        if (td::g_set.codeOffer.load() && now - lastCodes >= 900 && !g_notif->IsOpen())
+        { // a login code is wanted right away
+            lastCodes = now;
+            g_notif->Reload(false);
+        }
+        if ((!bell && !dndBell) || now - last < 3000)
             return;
         last = now;
         if (!g_notif->IsOpen())
@@ -23236,6 +23963,54 @@ namespace ui
         std::vector<td::MissedItem> items;
         float height = 124.f;
         static constexpr float W = 360.f, H = 124.f;
+        std::wstring noteKey, iconId, aumid; // of the login code's notification
+        std::wstring code, from; // login code offer: a small card, by default at the bottom centre (clear of the Windows toast in the corner)
+        bool copied = false, copyFailed = false, preview = false; // preview: a sample that shows the position, copies nothing
+        static constexpr float kCodeH = 68.f, kCodeTextX = 64.f, kCopyH = 32.f;
+        float codeW = 300.f, copyW = 80.f; // the login code card is as wide as its content (FitCode)
+        static constexpr UINT kCodeMs = 45000, kCopiedMs = 1800, kPreviewMs = 4000;
+        float Width() const { return code.empty() ? W : codeW; }
+        bool Silent() const { return missedList || !code.empty(); }
+        void CloseCode(); // defined below
+        ID2D1Bitmap *iconBmp = nullptr; // the app's icon, made for this window's render target
+        ~AlertWindow() override { ReleaseIcon(); }
+        void ReleaseIcon()
+        {
+            if (iconBmp)
+            {
+                iconBmp->Release();
+                iconBmp = nullptr;
+            }
+        }
+        void ReleaseTarget() override
+        {
+            ReleaseIcon();
+            UiWindow::ReleaseTarget();
+        }
+        // The icon of the app the code came from, or null (none known, or the sample card).
+        ID2D1Bitmap *CodeIcon()
+        {
+            if (preview || iconId.empty() || !g_notif)
+                return nullptr;
+            if (!iconBmp)
+                iconBmp = NotifWindow::MakeBitmap(rt, g_notif->IconFor(iconId));
+            return iconBmp;
+        }
+        int heldKey = 0; // the shortcut this card has registered (index in kCodeKeys), 0 = none
+        // Takes the chosen shortcut while there is a code to copy and gives it back otherwise. If another program owns the
+        // combination the card simply works by mouse. (Ctrl+C is the normal copy key again as soon as the code is copied.)
+        void UpdateKey(bool closing = false)
+        {
+            const int want = closing || code.empty() || preview || copied ? 0 : td::g_set.codeKey.load();
+            if (want == heldKey)
+                return;
+            if (heldKey)
+                UnregisterHotKey(hwnd, 1);
+            heldKey = 0;
+            if (want && RegisterHotKey(hwnd, 1, MOD_NOREPEAT | MOD_CONTROL | (want == 1 ? MOD_ALT : want == 2 ? MOD_SHIFT : 0), want == 2 ? VK_SPACE : 'C'))
+                heldKey = want;
+            Invalidate();
+        }
         int compMode = 0; // same material as the panel: 0 opaque, 1 simple transparency, 2 acrylic
         BYTE restingAlpha = 255;
         bool animateOnNextLayout = true;
@@ -23359,11 +24134,58 @@ namespace ui
             Btn(RF(16, y + 6, W - 32, 34), ID_ALERT_DISMISS, 0, L"Dismiss", 1, 13.f);
         }
 
+        std::wstring CodeLabel() const
+        {
+            return preview ? std::wstring(L"Codes appear here") : copyFailed ? std::wstring(L"Clipboard is busy")
+                                                                             : L"Code from " + from;
+        }
+        std::wstring CopyLabel() const { return heldKey ? kCodeKeys[heldKey] : L"Copy"; }
+        // Sizes the card. Not called again once the code is copied: the button changes its text, the card keeps its place.
+        void FitCode()
+        {
+            copyW = CopyBtnWidth(CopyLabel());
+            const float text = std::max(MeasureText(otp::Shown(code), 22.f, 600), std::min(200.f, MeasureText(CodeLabel(), 12.f, 400)));
+            codeW = kCodeTextX + std::max(112.f, std::ceil(text) + 1.f) + 20.f + copyW + 4.f + 32.f + 10.f;
+        }
+
+        // The whole card copies the code (the button lights up to say so), only the cross closes it.
+        void PaintCode()
+        {
+            AddHit(RF(0, 0, codeW, kCodeH), ID_ALERT_COPY, 0);
+            if (ID2D1Bitmap *icon = CodeIcon())
+            { // on whole pixels, so that its edges stay sharp at 125 % and 150 %
+                const float s = Scale(), size = std::round(36.f * s) / s;
+                const D2D1_RECT_F dst = RF(std::round(16.f * s) / s, std::round((kCodeH / 2 - 18) * s) / s, size, size);
+                rt->DrawBitmap(icon, &dst, Clamp01(drawOpacity) * Clamp01(masterOpacity), D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+            }
+            else
+            {
+                Circle(34, kCodeH / 2, 18, pal.accent);
+                Text(L"\uE8D7", RF(16, kCodeH / 2 - 18, 36, 36), 16.f, 400, pal.onAccent, 1, 1, true);
+            }
+
+            const D2D1_RECT_F copy = RF(codeW - 46 - copyW, kCodeH / 2 - kCopyH / 2, copyW, kCopyH);
+            const float tw = copy.left - 12.f - kCodeTextX;
+            Text(FitText(CodeLabel(), 12.f, 400, tw), RF(kCodeTextX, 11, tw, 18), 12.f, 400, pal.sub, 0, 1);
+            Text(otp::Shown(code), RF(kCodeTextX, 27, tw, 32), 22.f, 600, pal.text, 0, 1);
+
+            // The button names the shortcut that does the same.
+            CopyBtn(copy, CopyLabel(), copied, std::min(1.f, HoverAmount(ID_ALERT_COPY, 0) + HoverAmount(ID_ALERT_COPY, 1)));
+            AddHit(copy, ID_ALERT_COPY, 1);
+
+            FlatIcon(RF(codeW - 42, kCodeH / 2 - 16, 32, 32), ID_ALERT_DISMISS, 0, L"\uE711", 10.f);
+        }
+
         void Paint() override
         {
             if (missedList)
             {
                 PaintMissed();
+                return;
+            }
+            if (!code.empty())
+            {
+                PaintCode();
                 return;
             }
             Circle(42, 44, 22, pal.accent);
@@ -23395,6 +24217,22 @@ namespace ui
                 DestroyWindow(hwnd);
                 return 0;
             }
+            if (msg == WM_HOTKEY)
+            {
+                if (heldKey) // (a press can still be queued when the shortcut has just been given back)
+                    OnClick(ID_ALERT_COPY, 0, false);
+                return 0;
+            }
+            if (msg == WM_DESTROY)
+                UpdateKey(true);
+            if (msg == WM_TIMER && wp == TIMER_CODE)
+            {
+                if (tracking && !copied)
+                    SetTimer(hwnd, TIMER_CODE, 2000, nullptr); // the pointer is on it: not now
+                else
+                    CloseCode();
+                return 0;
+            }
             if (msg == WM_TIMER && wp == TIMER_ALERT_ANIM)
             {
                 const float t = Clamp01((float)(MonoMs() - appearStarted) / 220.f);
@@ -23420,12 +24258,24 @@ namespace ui
     };
 
     static std::vector<AlertWindow *> g_alerts;
+    // A phone app's icon may have been downloaded after its code was offered: a card that still shows the key looks again.
+    static void CodeIconsChanged()
+    {
+        for (AlertWindow *a : g_alerts)
+            if (!a->iconId.empty() && !a->iconBmp)
+                a->Invalidate();
+    }
+    static size_t AlertCount() // (a login code never takes the place of an alarm)
+    {
+        return (size_t)std::count_if(g_alerts.begin(), g_alerts.end(), [](const AlertWindow *a)
+                                     { return a->code.empty(); });
+    }
 
     static void SoundUpdate()
     {
         bool anyRinging = false;
         for (auto *a : g_alerts)
-            anyRinging |= !a->missedList;
+            anyRinging |= !a->Silent();
         if (!anyRinging)
         {
             if (snd::g_ringing)
@@ -23438,7 +24288,7 @@ namespace ui
         {
             AlertWindow *ringing = nullptr;
             for (auto *a : g_alerts)
-                if (!a->missedList)
+                if (!a->Silent())
                     ringing = a;
             if (ringing)
             {
@@ -23506,12 +24356,24 @@ namespace ui
                 }
             }
             const float s = a->Scale();
-            const int w = (int)(AlertWindow::W * s), h = (int)(a->height * s), gap = (int)(8 * s), margin = (int)(12 * s);
-            const int x = mi.rcWork.right - w - margin;
-            int below = 0; // total height of the alerts stacked beneath this one
-            for (size_t j = 0; j < i; ++j)
-                below += (int)(g_alerts[j]->height * s) + gap;
+            const int w = (int)(a->Width() * s), h = (int)(a->height * s), gap = (int)(8 * s), margin = (int)(12 * s);
+            const bool isCode = !a->code.empty();
+            const int pos = isCode ? td::g_set.codePos.load() : 5, column = pos % 3; // alarms and timers: always bottom right
+            const bool atTop = pos < 3;
+            const int x = column == 0   ? mi.rcWork.left + margin
+                          : column == 1 ? (mi.rcWork.left + mi.rcWork.right - w) / 2
+                                        : mi.rcWork.right - w - margin;
+            int below = 0; // total height of the alerts stacked beneath this one (a login code goes on top of the alarms)
+            for (size_t j = 0; j < (isCode ? g_alerts.size() : i) && pos == 5; ++j)
+                if (g_alerts[j]->code.empty())
+                    below += (int)(g_alerts[j]->height * s) + gap;
             int y = TaskbarBandTop(mon, mi, s) - margin - h - below; // above the taskbar, even an auto-hidden one
+            if (atTop)
+            {
+                int line = mi.rcWork.top;
+                TaskbarOnTop(mon, mi, line); // below a taskbar at the top
+                y = line + margin;
+            }
             if (y < mi.rcWork.top)
                 y = mi.rcWork.top;
             if (moveOnly)
@@ -23539,7 +24401,7 @@ namespace ui
                 a->appearStarted = MonoMs();
                 a->appearX = x;
                 a->appearEndY = y;
-                a->appearStartY = y + (int)std::lround(10.f * s);
+                a->appearStartY = y + (int)std::lround((atTop ? -10.f : 10.f) * s); // from the nearer edge
                 a->appearWidth = w;
                 a->appearHeight = h;
                 if (a->compMode != 2)
@@ -23562,6 +24424,25 @@ namespace ui
     {
         if (right)
             return;
+        if (!code.empty())
+        {
+            if (id == ID_ALERT_DISMISS || (preview && id == ID_ALERT_COPY))
+                CloseCode();
+            else if (id == ID_ALERT_COPY && !copied)
+            {
+                copied = htmlmd::SetClipboardText(hwnd, code, true);
+                copyFailed = !copied;
+                if (copied)
+                {
+                    SetTimer(hwnd, TIMER_CODE, kCopiedMs, nullptr);
+                    if (g_notif)
+                        g_notif->RemoveCopied(noteKey); // the notification has served its purpose
+                }
+                UpdateKey(); // copied: the shortcut is free again
+                Invalidate();
+            }
+            return;
+        }
         if (id == ID_ALERT_DISMISS)
         {
             if (ev.isAlarm && !missedList)
@@ -23584,14 +24465,103 @@ namespace ui
         PostMessageW(hwnd, WM_UI_CLOSEALERT, 0, 0);
     }
 
+    void AlertWindow::CloseCode()
+    {
+        KillTimer(hwnd, TIMER_CODE);
+        UpdateKey(true);
+        g_alerts.erase(std::remove(g_alerts.begin(), g_alerts.end(), this), g_alerts.end()); // (it sits on top of the stack: nothing else moves)
+        PostMessageW(hwnd, WM_UI_CLOSEALERT, 0, 0);
+    }
+    static void OfferCode(const std::wstring &code, const std::wstring &from, const std::wstring &noteKey, const std::wstring &iconId, const std::wstring &aumid, bool preview)
+    {
+        const std::vector<AlertWindow *> open = g_alerts;
+        for (AlertWindow *o : open)
+            if (!o->code.empty())
+                o->CloseCode(); // one at a time: the newest
+        auto *a = new AlertWindow();
+        a->code = code;
+        a->from = from;
+        a->noteKey = noteKey;
+        a->iconId = iconId;
+        a->aumid = aumid;
+        a->preview = preview;
+        a->height = AlertWindow::kCodeH;
+        HWND h = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_LAYERED, kUiClass, L"WinKlok code", WS_POPUP, 0, 0,
+                                 100, 100, nullptr, nullptr, ModInst(), a);
+        if (!h)
+        {
+            delete a;
+            return;
+        }
+        a->ownedByWindow = true;
+        a->dpi = GetDpiForWindow(h);
+        if (!a->dpi)
+            a->dpi = 96;
+        a->ApplyMaterial();
+        g_alerts.push_back(a);
+        SetTimer(h, TIMER_CODE, AlertWindow::kCodeMs, nullptr);
+        a->UpdateKey();
+        a->FitCode(); // (its button names the shortcut)
+        LayoutAlerts();
+    }
+    static void CodeKeyChanged()
+    {
+        bool resized = false;
+        for (AlertWindow *a : g_alerts)
+        {
+            const int was = a->heldKey;
+            a->UpdateKey();
+            if (a->heldKey != was && !a->copied)
+            {
+                a->FitCode();
+                resized = true;
+            }
+        }
+        if (resized)
+            LayoutAlerts();
+    }
+    static void PreviewCodePosition()
+    {
+        auto find = []() -> AlertWindow *
+        {
+            for (AlertWindow *a : g_alerts)
+                if (!a->code.empty())
+                    return a;
+            return nullptr;
+        };
+        AlertWindow *a = find();
+        if (a)
+            LayoutAlerts(); // a code or the last sample is still on screen: it moves
+        else
+        {
+            OfferCode(L"123456", L"", L"", L"", L"", true);
+            a = find();
+            if (!a)
+                return;
+        }
+        if (a->preview)
+            SetTimer(a->hwnd, TIMER_CODE, AlertWindow::kPreviewMs, nullptr);
+    }
+
     void PanelWindow::KeepAlertsPlaced()
     {
-        if (!g_alerts.empty())
-            LayoutAlerts(true);
+        static ULONGLONG lastCheck = 0;
+        if (g_alerts.empty())
+            return;
+        const ULONGLONG now = MonoMs();
+        if (now - lastCheck >= 900)
+        { // a login code that is still showing goes when a game or Do not disturb starts, and gives its shortcut back
+            lastCheck = now;
+            const std::vector<AlertWindow *> open = g_alerts;
+            for (AlertWindow *a : open)
+                if (!a->code.empty() && !a->preview && !a->copied && !BannerAllowed(a->aumid))
+                    a->CloseCode();
+        }
+        LayoutAlerts(true);
     }
     void PanelWindow::AddAlertFor(const td::RingEvent &e)
     {
-        if (g_alerts.size() >= 8)
+        if (AlertCount() >= 8)
             return;
         auto *a = new AlertWindow();
         a->ev = e;
@@ -23618,7 +24588,7 @@ namespace ui
 
     void PanelWindow::AddMissedAlert(const std::vector<td::MissedItem> &missed)
     {
-        if (missed.empty() || g_alerts.size() >= 8)
+        if (missed.empty() || AlertCount() >= 8)
             return;
         auto *a = new AlertWindow();
         a->missedList = true;
@@ -23724,6 +24694,7 @@ namespace ui
         // teardown
         g_panelWnd = nullptr;
         g_notifWnd = nullptr;
+        phoneapp::Shutdown(); // a running app lookup is cancelled and joined
         ancs::Shutdown(); // the Bluetooth listener is stopped and joined (its callbacks post to g_notifWnd)
         wpn::Shutdown(); // the notification reader is cancelled and joined before anything it uses goes away
         if (g_panel && g_panel->hwnd)
